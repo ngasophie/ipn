@@ -1,92 +1,114 @@
-# core
+<p align="center"><img src="https://admin.giaohangtietkiem.vn/img/logo_57.png"></p>
 
+## Kiến trúc HMVC
 
+>[Giới thiệu kiến trúc HMVC và cách triển khai](hmvc.md)
 
-## Getting started
+## List thư viện
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Trước khi sử dụng bộ core này bạn cần biết project sử dụng những gì.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Laravel 10](https://laravel.com/docs/10.x).
+- Redis
+- [Supervisor](https://laravel.com/docs/10.x/queues#supervisor-configuration)
 
-## Add your files
+## Yêu cầu hệ thống
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- PHP >= 8.1
+- Node >= 15
+- Install extension php8.1-xml php8.1-zip php8.1-gd php8.1-iconv
 
+## Hướng dẫn cài đặt
+
+1. Clone project
+2. Copy .env.example -> .env, sửa lại config
+3. Run `composer install`
+4. Run `npm install`
+5. Run `npm run prepare`
+6. Để chạy project sau khi cài đặt xong các bước trên:
+   1. Với Linux Run `npm start`
+   2. Với Windows Run `npm run start2`
+
+## Tạo Controller, Service, Repository và Model
+
+1. Run `php artisan make:src Foo`
+2. Chú ý: 
+   1. Không nên thêm `s/es`
+   2. Tên bảng đặc biệt thì cần sửa thêm trong Model
+   3. Không gọi Repo trong Repo
+   4. Không inject Service trong __construct của Service khác
+3. Mindset:
+   1. Services = Business Logic stuff
+   2. Repositories = Database related stuff
+   3. Controllers interact with Services.
+   4. Services interact with Repositories.
+   5. Repositories interact with a Model and its relational Models if necessary (one-to-many, many-to-many, etc).
+   6. Repositories should not access other Repositories, that kind of logic should be done in a Service.
+
+## Gitflow
+1. https://gdrives.ghtk.co/apps/onlyoffice/s/rrtzCZSx2sSTbzn?fileId=4900630
+2. Các branch muốn release cần tạo [Merge Request](https://git.ghtk.vn/erp-hrm1/hrm-api/-/merge_requests)
+
+## Code rules
+
+Bộ source code có dùng lib linter để check code validate. Và được build vào git hooks bằng [husky](https://github.com/typicode/husky)
+1. PHP https://github.com/FriendsOfPHP/PHP-CS-Fixer
+2. Commit-msg https://github.com/marionebl/commitlint
+>Ví dụ: `build: web-123`
+
+## Check quyền
+Project dùng thư viện https://github.com/spatie/laravel-permission
+1. Các permissions (quyền) được gán vào role(s)
+2. Các roles được gán vào các users. Không gán trực tiếp permission vào user khó control sau này
+3. Để check có quyền hay không nên code ngay đầu controller function
+```php
+Auth::user()->canPer('foo')
 ```
-cd existing_repo
-git remote add origin https://git.ghtk.vn/erp-hrm1/core.git
-git branch -M master
-git push -uf origin master
-```
+4. Migrate từ ACL của project cũ: nên tạo tên role từ tên group (ở bảng group), vào tạo file seeder nhằm tạo permission và gán role cho các user thuộc group (role vừa tạo)
 
-## Integrate with your tools
+## API Documentation
+Tài liệu sẽ được gen qua Swagger OpenApi
+1. Cách viết [Example](https://github.com/DarkaOnLine/L5-Swagger/wiki/Examples)
+2. Truy cập link `/api/documentation` để đọc API list
 
-- [ ] [Set up project integrations](https://git.ghtk.vn/erp-hrm1/core/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Code convention review checklist
+- [ ] Các con số đều vô nghĩa trong view code => cần tạo const hoặc mô tả bằng comment
+- [ ] Controller
+    - [ ] Không viết logic xử lý ở controller
+    - [ ] Có đủ swagger và chạy được
+    - [ ] Response cần dùng theo 2 function helper là `response_success` và `response_error`
+    - [ ] Validate từ 4 params trở lên cần viết riêng ra `FormRequest`
+    - [ ] Check quyền dùng function `canPer` để sau validate và trước try catch
+    - [ ] Không đặt tên function quá chung chung như `index, create, update`
+- [ ] Service
+    - [ ] Không inject service khác vào `__construct`
+    - [ ] Không viết logic thuộc phạm vi của service khác. Ví dụ: các thông tin liên quan đến user phải viết ở UserService, thông tin địa danh phải viết ở LocationService ...
+    - [ ] Thực hiện nguyên lý `SOLID`: 1 function chỉ thực hiện 1 chức năng, tái sử dụng function
+    - [ ] Hạn chế tối đa query trong for và dùng function relation của model: with, load khi trong for
+    - [ ] Hạn chế sử dụng `DB::transaction` nếu không cần tính toàn vẹn data
+- [ ] Repository
+    - [ ] 1 Repo chỉ inject duy nhất 1 model
+    - [ ] Tạo nhiều Repo nếu bảng đó có ở nhiều cụm DB (master-slave)
+    - [ ] Không gọi Repo khác
+    - [ ] Hạn chế `select *`
+    - [ ] Where like cần bỏ % ở đầu
+    - [ ] 1 func chỉ thực hiện 1 chức năng, không where động
+    - [ ] Không query raw => cần check kĩ input đầu vào
+    - [ ] Khi query không đặt alias trùng trên bảng, cột, keyword database sẵn có
+- [ ] Model
+    - [ ] Không viết function trong Model
+    - [ ] Các biến const cần có sắp xếp a-z
+    - [ ] Các cột ở fillable cần được sắp xếp a-z
+    - [ ] Hạn chế khai báo connection ở Model
+- [ ] Job
+    - [ ] Data truyền vào job cần ở dạng đơn giản nhất: dạng số (ID), dạng array, tránh truyền cả Model vào
+    - [ ] Không viết logic ở job => viết ở service
+    - [ ] Description cần mô tả rõ ràng, có thể viết tiếng việt
+    - [ ] Hạn chế xử lý job quá lớn mà hãy tách nhỏ thành các job nhỏ hơn
+- [ ] Api
+    - [ ] Các method theo dạng chuẩn RESTFul API: GET (lấy data), POST(tạo data mới), PUT(update), DELETE(xóa)
+    - [ ] Các Api lấy dữ liệu nhạy cảm cần có phân quyền, rate-limit
+- [ ] Permission
+    - [ ] Mô hình phân quyền `RBAC: users <=> roles <=> permission`: Không phân quyền trực tiếp user cho 1 permission nào
+    - [ ] Đặt tên role theo nguyên tắc `ten-group-team.cap-bac`. Ví dụ: `hrm-team.leader`, `hrm-team.staff`
+    - [ ] Đặt tên permission theo nguyên tắc `nhom-quyen.hanh-dong`. Ví dụ: `dependant.listing`, `dependant.update-status`

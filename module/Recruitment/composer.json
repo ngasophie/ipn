@@ -1,0 +1,23 @@
+{
+    "name": "ghtk/recruitment",
+    "description": "",
+    "authors": [
+        {
+            "name": "GHTK Lab",
+            "email": "dev@ghtk.co"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Module\\Recruitment\\": ""
+        }
+    }
+}
