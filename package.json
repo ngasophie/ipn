@@ -1,0 +1,29 @@
+{
+    "private": true,
+    "scripts": {
+        "start": "cd zcript && sh main.sh",
+        "start2": "cd zcript && main.bat",
+        "test": "composer php-lint",
+        "prepare": "husky install"
+    },
+    "devDependencies": {
+        "@commitlint/config-conventional": "^7.3.1",
+        "commitlint": "^7.3.1",
+        "husky": "^7.0.4",
+        "lint-staged": "^8.2.1",
+        "prettier": "1.16.4"
+    },
+    "lint-staged": {
+        "*.php": [
+            "composer php-lint",
+            "git add ."
+        ]
+    },
+    "dependencies": {
+        "graphiql": "^2.0.9",
+        "graphql": "^16.6.0",
+        "react": "^18.2.0",
+        "react-dom": "^18.2.0",
+        "yarn": "^1.22.19"
+    }
+}

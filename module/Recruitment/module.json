@@ -1,0 +1,11 @@
+{
+    "name": "Recruitment",
+    "alias": "recruitment",
+    "description": "",
+    "keywords": [],
+    "priority": 2,
+    "providers": [
+        "Module\\Recruitment\\Providers\\RecruitmentServiceProvider"
+    ],
+    "files": []
+}
