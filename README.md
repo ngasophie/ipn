@@ -14,9 +14,9 @@ Trước khi sử dụng bộ core này bạn cần biết project sử dụng n
 
 ## Yêu cầu hệ thống
 
-- PHP >= 8.1
+- PHP >= 8.2
 - Node >= 15
-- Install extension php8.1-xml php8.1-zip php8.1-gd php8.1-iconv
+- Install extension php8.2-xml php8.2-zip php8.2-gd php8.2-iconv
 
 ## Hướng dẫn cài đặt
 
