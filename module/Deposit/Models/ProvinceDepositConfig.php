@@ -16,4 +16,18 @@ class ProvinceDepositConfig extends Model
 
     protected $table = 'province_deposit_configs';
 
+    /**
+     * The name of the "created at" column.
+     *
+     * @var string
+     */
+    public const CREATED_AT = 'created';
+
+    /**
+     * The name of the "updated at" column.
+     *
+     * @var string
+     */
+    public const UPDATED_AT = 'modified';
+
 }

@@ -101,7 +101,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
                 static::saveErrorLogIfFailed($response);
             }
 
-            return $response;
+            return $response->json();
         } catch (\Throwable $e) {
             return static::handleException($e);
         }
@@ -125,7 +125,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
 
             static::saveErrorLogIfFailed($response);
 
-            return $response;
+            return $response->json();
         } catch (\Throwable $e) {
             return static::handleException($e);
         }
@@ -149,7 +149,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
 
             static::saveErrorLogIfFailed($response);
 
-            return $response;
+            return $response->json();
         } catch (\Throwable $e) {
             return static::handleException($e);
         }
@@ -206,7 +206,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
 
             self::saveErrorLogIfFailed($response);
 
-            return $response;
+            return $response->json();
         } catch (\Throwable $e) {
             return static::handleException($e);
         }

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,4 +21,12 @@ Route::middleware('auth:api')->group(function () {
 // Public APIs (none-authentication)
 Route::get('/ping', function () {
     return 'pong';
+});
+
+Route::group([
+    'middleware' => 'auth.iam',
+    'prefix'     => 'deposit-config',
+    'controller' => \Module\Deposit\Http\Controllers\DepositConfigController::class,
+], function () {
+    Route::post('/migrate-data', 'migrateData');
 });

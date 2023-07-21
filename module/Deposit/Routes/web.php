@@ -16,4 +16,3 @@ Route::middleware('auth:web')->group(function () {
 });
 
 // Public APIs (none-authentication)
-Route::get('/', 'DepositController@index');

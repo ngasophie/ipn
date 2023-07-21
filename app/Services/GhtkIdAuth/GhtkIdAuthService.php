@@ -75,6 +75,11 @@ class GhtkIdAuthService
     protected static function buildScopes()
     {
         switch (self::$microservice) {
+            case 'erp_graphql':
+                $scopes = [
+                    'erp:hrm.read-graphql',
+                ];
+                break;
             default:
                 $scopes = [];
         }
