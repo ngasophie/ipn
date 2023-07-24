@@ -37,7 +37,7 @@ class MigrateDataConfigJob implements ShouldQueue
     public function handle()
     {
         $depositConfigService = resolve(DepositConfigService::class);
-        $depositConfigService->migrateDataConfigByDepartment();
+        $depositConfigService->migrateData();
 
         Log::info('End job migrate data deposit config');
     }
