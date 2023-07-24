@@ -107,7 +107,7 @@ class DepositConfigService
 
     public function migrateDataConfigByStation($data)
     {
-        return $this->provinceDepositConfigRepository->create([
+        return $this->stationDepositConfigRepository->create([
             'deposit_config_id' => $data['deposit_config_id'],
             'province_deposit_config_id' => $data['province_config_id'],
             'station_id' => $data['station_id'],
@@ -130,11 +130,13 @@ class DepositConfigService
                     $depositConfig = $this->migrateDataConfigByDepartment($item);
                     // Lưu theo position_ids
                     if (!empty($item['position_ids'])) {
-                        foreach (explode(',', $item['position_ids']) as $positionId) {
+                        $positionIds = array_filter(explode(',', $item['position_ids']));
+                        foreach ($positionIds as $positionId) {
                             $positionDeposit = $this->migrateDataConfigByPosition([...$item, ...['deposit_config_id' => $depositConfig->id, 'position_id' => $positionId]]);
                             // Lưu theo work_type_id
                             if (!empty($item['work_type_id'])) {
-                                foreach (explode(',', $item['work_type_id']) as $workTypeId) {
+                                $workTypeIds = array_filter(explode(',', $item['work_type_id']));
+                                foreach ($workTypeIds as $workTypeId) {
                                     $this->migrateDataConfigByWorkType(
                                         [...$item, ...['deposit_config_id' => $depositConfig->id, 'position_config_id' => $positionDeposit->id, 'work_type_id' => $workTypeId]]
                                     );
@@ -145,10 +147,12 @@ class DepositConfigService
                     if (!empty($item['region'])) {
                         $regionConfig = $this->migrateDataConfigByRegion([...$item, ...['deposit_config_id' => $depositConfig->id, 'region' => $item['region']]]);
                         if (!empty($item['provinceId'])) {
-                            foreach (explode(',', $item['provinceId']) as $province) {
+                            $provinceIds = array_filter(explode(',', $item['provinceId']));
+                            foreach ($provinceIds as $province) {
                                 $provinceConfig = $this->migrateDataConfigByProvince([...$item, ...['deposit_config_id' => $depositConfig->id, 'region_config_id' => $regionConfig->id, 'province_id' => $province]]);
                                 if (!empty($item['stationId'])) {
-                                    foreach (explode(',', $item['stationId']) as $station) {
+                                    $stationIds = array_filter(explode(',', $item['stationId']));
+                                    foreach ($stationIds as $station) {
                                         $this->migrateDataConfigByStation([...$item, ...['deposit_config_id' => $depositConfig->id, 'province_config_id' => $provinceConfig->id, 'station_id' => $station]]);
                                     }
                                 }
@@ -156,9 +160,9 @@ class DepositConfigService
                         }
                     }
                 }
-                DB::commit();
-
             }
+
+            DB::commit();
 
             return [
                 'success' => true,

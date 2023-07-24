@@ -8,7 +8,7 @@ class ProvinceDepositConfig extends Model
 {
     protected $fillable = [
         'deposit_config_id',
-        'deposit_config_region_id',
+        'region_deposit_config_id',
         'province_id',
         'created_by',
         'modified_by',
