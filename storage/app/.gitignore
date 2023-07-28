@@ -1,0 +1,4 @@
+public/misa/signed/*
+public/misa/unsigned/*
+public/dependent-person/*
+!.gitignore
