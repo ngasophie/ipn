@@ -19,6 +19,9 @@ class DepositConfig extends Model
 
     protected $table = 'deposit_configs';
 
+    public const PAGE = 1;
+    public const LIMIT = 10;
+
     /**
      * The name of the "created at" column.
      *

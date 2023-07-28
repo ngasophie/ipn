@@ -29,4 +29,5 @@ Route::group([
     'controller' => \Module\Deposit\Http\Controllers\DepositConfigController::class,
 ], function () {
     Route::post('/migrate-data', 'migrateData');
+    Route::get('/get-config', 'getConfig');
 });

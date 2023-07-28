@@ -80,6 +80,11 @@ class GhtkIdAuthService
                     'erp:hrm.read-graphql',
                 ];
                 break;
+            case 'user-profile-read':
+                $scopes = [
+                    'erp:user.read-direct',
+                ];
+                break;
             default:
                 $scopes = [];
         }

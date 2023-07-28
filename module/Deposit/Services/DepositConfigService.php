@@ -5,6 +5,8 @@ namespace Module\Deposit\Services;
 use App\Services\HRM\HrmService;
 use App\Support\Constants\AppErrorCodes;
 use Illuminate\Support\Facades\DB;
+use Module\Deposit\Http\Resources\DepositConfigResource;
+use Module\Deposit\Models\DepositConfig;
 use Module\Deposit\Repositories\DepositConfigRepository;
 use Module\Deposit\Repositories\PositionDepositConfigRepository;
 use Module\Deposit\Repositories\ProvinceDepositConfigRepository;
@@ -180,4 +182,36 @@ class DepositConfigService
 
     }
 
+    public function getConfig($data)
+    {
+        if (empty($data['page'])) {
+            $data['page'] = DepositConfig::PAGE;
+        }
+        if (empty($data['limit'])) {
+            $data['limit'] = DepositConfig::LIMIT;
+        }
+        $result = $this->depositConfigRepository->getConfigByCondition($data);
+
+        $links  = $result->links()->elements;
+        $meta   = [
+            'total'          => $result->total(),
+            'count'          => $result->count(),
+            'per_page'       => $result->perPage(),
+            'current_page'   => $result->currentPage(),
+            'total_pages'    => $result->lastPage(),
+            'next_page_url'  => $result->nextPageUrl(),
+            'prev_page_url'  => $result->previousPageUrl(),
+            'last_page'      => $result->lastPage(),
+        ];
+        $depositConfigsIds = $result->pluck('id')->toArray();
+        $depositConfigInfos = $this->depositConfigRepository->getConfigByIds($depositConfigsIds);
+        $res = DepositConfigResource::make($depositConfigInfos)->resolve();
+
+        return [
+            'success' => true,
+            'data'    => $res,
+            'links'   => $links,
+            'meta'    => $meta,
+        ];
+    }
 }
