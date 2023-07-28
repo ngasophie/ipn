@@ -159,7 +159,6 @@ class DepositConfigController extends Controller
 
             return $result;
         } catch (\Throwable $e) {
-            dd($e);
             report($e);
 
             return response_error(AppErrorCodes::CODE_1000);
