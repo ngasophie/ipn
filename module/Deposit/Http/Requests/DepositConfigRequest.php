@@ -3,6 +3,7 @@
 namespace Module\Deposit\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class DepositConfigRequest extends FormRequest
 {
@@ -30,7 +31,7 @@ class DepositConfigRequest extends FormRequest
                     'province_ids'           => 'nullable|array',
                     'station_ids'   => 'nullable|array',
                     'department_id'         => 'nullable|integer',
-                    'position_ids' => 'nullable|array',
+                    'position_ids' => 'nullable|array|' . Rule::requiredIf(fn () => !empty($this->work_type_ids)),
                     'work_type_ids' => 'nullable|array',
                     'page' => 'nullable|integer|min:0',
                     'limit' => 'nullable|integer|min:0|max:100',
