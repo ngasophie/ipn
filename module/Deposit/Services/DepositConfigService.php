@@ -192,17 +192,8 @@ class DepositConfigService
         }
         $result = $this->depositConfigRepository->getConfigByCondition($data);
 
-        $links  = $result->links()->elements;
-        $meta   = [
-            'total'          => $result->total(),
-            'count'          => $result->count(),
-            'per_page'       => $result->perPage(),
-            'current_page'   => $result->currentPage(),
-            'total_pages'    => $result->lastPage(),
-            'next_page_url'  => $result->nextPageUrl(),
-            'prev_page_url'  => $result->previousPageUrl(),
-            'last_page'      => $result->lastPage(),
-        ];
+        $meta   = $result->toArray();
+        unset($meta['data']);
         $depositConfigsIds = $result->pluck('id')->toArray();
         $depositConfigInfos = $this->depositConfigRepository->getConfigByIds($depositConfigsIds);
         $res = DepositConfigResource::make($depositConfigInfos)->resolve();
@@ -210,7 +201,6 @@ class DepositConfigService
         return [
             'success' => true,
             'data'    => $res,
-            'links'   => $links,
             'meta'    => $meta,
         ];
     }
