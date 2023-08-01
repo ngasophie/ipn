@@ -211,4 +211,20 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             return static::handleException($e);
         }
     }
+
+    public function createDepositHistory($data)
+    {
+        try {
+            $host     = config('services.hrm-api.domain');
+            $endpoint = '/erp/deposit/create-deposit-history';
+            $url      = $host . $endpoint;
+            $response = Http::withToken(GhtkIdAuthService::authenticateErp('deposit'))->timeout(30)->post($url, $data);
+
+            self::saveErrorLogIfFailed($response);
+
+            return $response->json();
+        } catch (\Throwable $e) {
+            return static::handleException($e);
+        }
+    }
 }

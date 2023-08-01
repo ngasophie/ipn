@@ -7,8 +7,6 @@ use App\Support\Constants\AppErrorCodes;
 use App\Support\Constants\HttpStatusCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Jose\Component\Signature\Serializer\CompactSerializer;
-use Jose\Component\Signature\Serializer\JWSSerializerManager;
 
 class JwtAuth
 {

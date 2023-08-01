@@ -27,7 +27,11 @@ class AuthService
     public const API_GET_LIST_KEYS            = '/api/v1/oauth2/keys';
     public const API_ACCESS_USER              = '/api/v1/public/accounts';
 
-    public const SCOPES                       = [];
+    public const SCOPES                       = [
+        'api_post_deposit' => [
+            'erp:hrm-policy.deposit.write'
+        ]
+    ];
 
     public const CALL_ID_API_TIMEOUT          = 10;
     public const INTERNAL_PROFILE_TYPE        = [
@@ -36,7 +40,6 @@ class AuthService
     ];
 
     private $host;
-    private $accessToken;
     private $client;
     private $clientId;
     private $clientSecret;
