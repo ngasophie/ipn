@@ -1,0 +1,150 @@
+<?php
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use DummyServiceNamespace;
+use App\Services\Http\HttpResponseErrorCode;
+use Exception;
+use Illuminate\Http\Request;
+
+class DummyClass extends Controller
+{
+	/**
+     * @var DummyServiceParameter
+     */
+    protected $DummyServiceParameter;
+
+    /**
+     * DummyModel Constructor
+     *
+     * @param DummyService $DummyServiceParameter
+     *
+     */
+    public function __construct(DummyService $DummyServiceParameter)
+    {
+        $this->DummyServiceParameter = $DummyServiceParameter;
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function index()
+    {
+        $result = ['status' => 200];
+
+        try {
+            $result['data'] = $this->DummyServiceParameter->getAll();
+        } catch (Exception $e) {
+            return response_error(HttpResponseErrorCode::CODE_1000, $e->getMessage());
+        }
+
+        return response_success($result);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function store(Request $request)
+    {
+        $data = $request->only([
+            //insert your data here
+        ]);
+
+        $result = ['status' => 200];
+
+        try {
+            $result['data'] = $this->DummyServiceParameter->saveDummyModelData($data);
+        } catch (Exception $e) {
+            return response_error(HttpResponseErrorCode::CODE_1000, $e->getMessage());
+        }
+
+        return response_success($result);
+    }
+
+     /**
+     * Display the specified resource.
+     *
+     * @param  id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show($id)
+    {
+        $result = ['status' => 200];
+
+        try {
+            $result['data'] = $this->DummyServiceParameter->getById($id);
+        } catch (Exception $e) {
+            return response_error(HttpResponseErrorCode::CODE_1000, $e->getMessage());
+        }
+        return response_success($result);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  DummyModel $DummyModelParameter
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function edit(DummyModel $DummyModelParameter)
+    {
+        //
+    }
+
+    /**
+     * Update $DummyServiceParameter.
+     *
+     * @param Request $request
+     * @param id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function update(Request $request, $id)
+    {
+        $data = $request->only([
+            //insert your data here
+        ]);
+
+        $result = ['status' => 200];
+
+        try {
+            $result['data'] = $this->DummyServiceParameter->updateDummyModel($data, $id);
+
+        } catch (Exception $e) {
+            return response_error(HttpResponseErrorCode::CODE_1000, $e->getMessage());
+        }
+
+        return response_success($result);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function destroy($id)
+    {
+        $result = ['status' => 200];
+
+        try {
+            $result['data'] = $this->DummyServiceParameter->deleteById($id);
+        } catch (Exception $e) {
+            return response_error(HttpResponseErrorCode::CODE_1000, $e->getMessage());
+        }
+        return response_success($result);
+    }
+}
