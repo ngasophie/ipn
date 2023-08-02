@@ -43,7 +43,7 @@ class DepositController extends Controller
      *
      *                  @OA\Property(
      *                      property="deposited_money",
-     *                      type="float",
+     *                      type="integer",
      *                      description="Số tiền đóng cọc"
      *                  ),
      *
