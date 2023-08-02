@@ -11,7 +11,7 @@ use OpenApi\Annotations as OA;
 /**
  * @OA\Info(
  *      version="1.0.0",
- *      title="ERP HRM-UNI API Documentation",
+ *      title="ERP HRM-POLICY API Documentation",
  *      description="L5 Swagger OpenApi description",
  *      x={
  *          "logo": {
@@ -31,7 +31,7 @@ use OpenApi\Annotations as OA;
  *
  * @OA\Server(
  *      url=L5_SWAGGER_CONST_HOST,
- *      description="HRM-UNI API Server"
+ *      description="HRM-POLICY API Server"
  * )
  *
  * @OA\Schema(

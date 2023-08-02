@@ -58,7 +58,7 @@ trait MigrateAuthorize
                     return null;
                 }
 
-                return $response->json();
+                return $response;
             });
 
         if ($result['success']) {

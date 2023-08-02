@@ -64,14 +64,10 @@ class Kernel extends HttpKernel
         'guest'                  => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'password.confirm'       => \Illuminate\Auth\Middleware\RequirePassword::class,
         'signed'                 => \App\Http\Middleware\ValidateSignature::class,
-        'throttle'               => \Illuminate\Routing\Middleware\ThrottleRequests::class,
+        'throttle'               => \App\Exceptions\TooManyAttemptsException::class,
         'verified'               => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-
         'auth.iam'               => \App\Http\Middleware\JwtAuth::class,
         'auth.iam_client'        => \App\Http\Middleware\JwtAuthClient::class,
-        'role'                   => \Spatie\Permission\Middlewares\RoleMiddleware::class,
-        'permission'             => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
-        'role_or_permission'     => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         'enable_query_log'       => \App\Http\Middleware\BeforeAnyDbQueryMiddleware::class,
         'log_request'            => \App\Http\Middleware\LogRequest::class,
     ];

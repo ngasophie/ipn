@@ -96,7 +96,7 @@ class ErpUserService implements \App\Contracts\ErpUserService
 
         return \Cache::tags(static::ERP_USER_CACHE_TAG)->remember($cacheKey, $cache_ttl, function () use ($username) {
             $response = HrmService::graphQl(UserQueries::queryGetUserByUsername(['username' => $username]));
-            $userInfo = $response?->json('data.User');
+            $userInfo = $response['data']['User'];
 
             return !empty($userInfo) ? $this->createErpUserInstance($userInfo) : null;
         });

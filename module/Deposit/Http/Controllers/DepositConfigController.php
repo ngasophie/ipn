@@ -1,0 +1,167 @@
+<?php
+
+namespace Module\Deposit\Http\Controllers;
+
+use App\Support\Constants\AppErrorCodes;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
+use Module\Deposit\Http\Requests\DepositConfigRequest;
+use Module\Deposit\Jobs\MigrateDataConfigJob;
+use Module\Deposit\Services\DepositConfigService;
+
+class DepositConfigController extends Controller
+{
+    protected $depositConfigService;
+    public function __construct(DepositConfigService $depositConfigService)
+    {
+        $this->depositConfigService    = $depositConfigService;
+    }
+    /**
+     * @OA\Post(
+     *     path="deposit-config/migrate-data",
+     *     tags={"DepositConfig"},
+     *     summary="API migrate dữ liệu config cọc",
+     *
+     *     @OA\RequestBody(
+     *          required=true,
+     *
+     *          @OA\MediaType(mediaType="multipart/form-data",
+     *         )
+     *     ),
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *       )
+     *     )
+     */
+    public function migrateData()
+    {
+        Auth::user()->canPer('deposit-config.migrate-data');
+
+        try {
+            $migrateJob = new MigrateDataConfigJob();
+            dispatch($migrateJob);
+
+            return response_success([]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+
+    /**
+     * @OA\Get(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit-config/get-config",
+     *     tags={"DepositConfig"},
+     *     summary="API lấy danh sách config cọc",
+     *
+     *     @OA\Parameter(
+     *         description="Miền",
+     *         in="query",
+     *         name="region",
+     *
+     *         @OA\Schema(type="string"),
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         description="Thành phố",
+     *         in="query",
+     *         name="province_ids[]",
+     *
+     *         @OA\Schema(
+     *           type="array",
+     *
+     *           @OA\Items(type="integer")
+     *         )
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         description="Kho",
+     *         in="query",
+     *         name="station_ids[]",
+     *         @OA\Schema(
+     *           type="array",
+     *
+     *           @OA\Items(type="integer")
+     *         )
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         description="Bộ phận",
+     *         in="query",
+     *         name="department_id",
+     *         @OA\Schema(type="integer"),
+     *     ),
+     *     @OA\Parameter(
+     *         description="Vị tri",
+     *         in="query",
+     *         name="position_ids[]",
+     *         @OA\Schema(
+     *           type="array",
+     *
+     *           @OA\Items(type="integer")
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         description="Loại hình làm việc",
+     *         in="query",
+     *         name="work_type_ids[]",
+     *         @OA\Schema(
+     *           type="array",
+     *
+     *           @OA\Items(type="integer")
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         description="Page",
+     *         in="query",
+     *         name="page",
+     *         @OA\Schema(type="integer"),
+     *     ),
+     *     @OA\Parameter(
+     *         description="Limit",
+     *         in="query",
+     *         name="limit",
+     *         @OA\Schema(type="integer"),
+     *     ),
+     *
+     *     @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *      ),
+     * )
+     */
+    public function getConfig(DepositConfigRequest $request)
+    {
+        Auth::user()->canPer('deposit-config.read');
+
+        try {
+            $result = $this->depositConfigService->getConfig($request->only([
+                'region',
+                'province_ids',
+                'station_ids',
+                'department_id',
+                'position_ids',
+                'work_type_ids',
+                'page',
+                'limit'
+            ]));
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode']);
+            }
+
+            return $result;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+}

@@ -117,5 +117,6 @@ return [
         'notify'      => '{notify}', // number of process: 8, timeout: 120 seconds
         'gchat'       => '{gchatjobs}', // number of process: 8, timeout: 120 seconds
         'activityLog' => '{activitylogjob}',
+        'deposit' => '{deposit}', // number of process: 8, timeout: 300 seconds
     ],
 ];

@@ -5,7 +5,7 @@ return [
     'documentations' => [
         'default' => [
             'api' => [
-                'title' => 'CORE Documentation',
+                'title' => 'HRM POLICY Documentation',
             ],
 
             'routes' => [

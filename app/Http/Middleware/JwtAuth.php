@@ -58,26 +58,6 @@ class JwtAuth
 
             if (!empty($token)) {
                 $this->additionalErrorCode[] = AppErrorCodes::CODE_1108;
-
-                $serializerManager = new JWSSerializerManager([
-                    new CompactSerializer(),
-                ]);
-                $jwtToken = $serializerManager->unserialize($token);
-                $claims   = json_decode($jwtToken->getPayload(), true);
-
-                $scopes = ('GET' == $request->method()) ? $auth::SCOPES['api_get_method'] : $auth::SCOPES['api_post_method'];
-
-                // server ecom chuyển hướng sang
-                if ('erp' == $claims['aud'] && $auth->verifyTokenByScope($token, $scopes)) {
-                    if ($request->header('username')) {
-                        $auth->loginByUsername($request->header('username'));
-                    }
-
-                    $this->additionalErrorCode = [];
-
-                    return $next($request);
-                }
-
                 // client login bằng IAM token
                 if ($auth->verifyToken($token)) {
                     $iam = $auth->getUserInfo($token);
