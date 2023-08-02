@@ -27,7 +27,11 @@ class DepositService
                 ]
             ];
         }
-        $info = $this->depositHistoryInfoRepository->create(['ref_bank_id' => $data['ref_bank_id']]);
+        $info = $this->depositHistoryInfoRepository->create([
+            'ref_bank_id' => $data['ref_bank_id'],
+            'request_header' => $data['request_header'],
+            'request_body' => $data['request_body'],
+            ]);
         // Call sang HRM lưu thông tin
         $hrmService = resolve(HrmService::class);
         $res = $hrmService->createDepositHistory([
