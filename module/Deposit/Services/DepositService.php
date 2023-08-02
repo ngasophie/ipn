@@ -54,4 +54,9 @@ class DepositService
         return $res;
     }
 
+    public function generateQr()
+    {
+
+    }
+
 }

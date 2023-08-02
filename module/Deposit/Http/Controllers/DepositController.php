@@ -3,6 +3,7 @@
 namespace Module\Deposit\Http\Controllers;
 
 use App\Support\Constants\AppErrorCodes;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Module\Deposit\Http\Requests\DepositHistoryRequest;
 use Module\Deposit\Services\DepositService;
@@ -76,6 +77,46 @@ class DepositController extends Controller
                 'request_header' => json_encode($request->header()),
                 'request_body' => json_encode($request->all())
             ]);
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode'], $result['message']);
+            }
+
+            return $result;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+
+    /**
+     * @OA\Post(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit/generate-qr",
+     *     tags={"Deposit"},
+     *     summary="API gen mã QR",
+     *
+     *     @OA\RequestBody(
+     *          required=true,
+     *
+     *          @OA\MediaType(mediaType="multipart/form-data",
+     *              @OA\Schema(
+     *             )
+     *         )
+     *     ),
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *       )
+     *     )
+     */
+    public function generateQr()
+    {
+        try {
+            $result = $this->depositService->generateQr();
             if (!empty($result['error'])) {
                 return response_error($result['errorCode'], $result['message']);
             }
