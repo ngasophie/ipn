@@ -61,7 +61,6 @@ return [
 
         'mysql_slave' => [
             'driver'         => 'mysql',
-            'url'            => env('DB_URL_SLAVE'),
             'port'           => env('DB_PORT_SLAVE'),
             'host'           => env('DB_HOST_SLAVE'),
             'username'       => env('DB_USERNAME_SLAVE'),
