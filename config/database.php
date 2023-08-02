@@ -61,11 +61,17 @@ return [
 
         'mysql_slave' => [
             'driver'         => 'mysql',
+
             'port'           => env('DB_PORT_SLAVE'),
+
             'host'           => env('DB_HOST_SLAVE'),
+
             'username'       => env('DB_USERNAME_SLAVE'),
+
             'password'       => env('DB_PASSWORD_SLAVE'),
+
             'database'       => env('DB_DATABASE_SLAVE'),
+
             'unix_socket'    => env('DB_SOCKET_SLAVE'),
             'charset'        => 'utf8mb4',
             'collation'      => 'utf8mb4_unicode_ci',
