@@ -18,16 +18,16 @@ class DepositController extends Controller
     /**
      * @OA\Post(
      *     security={{"bearer_token":{}}},
-     *     path="deposit/payment-via-qr",
+     *     path="/deposit/payment-via-qr",
      *     tags={"Deposit"},
-     *     summary="API migrate dữ liệu config cọc",
+     *     summary="API đóng cọc qua mã QR",
      *
      *     @OA\RequestBody(
      *          required=true,
      *
      *          @OA\MediaType(mediaType="multipart/form-data",
      *              @OA\Schema(
-     *                  required={"ref_bank_id", "user_id", "deposited_money", "bill_id", "created_at"},
+     *                  required={"ref_bank_id", "user_id", "deposited_money", "bill_id"},
      *
      *                  @OA\Property(
      *                      property="ref_bank_id",
