@@ -3,7 +3,6 @@
 namespace Module\Deposit\Http\Controllers;
 
 use App\Support\Constants\AppErrorCodes;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Module\Deposit\Http\Requests\DepositHistoryRequest;
 use Module\Deposit\Services\DepositService;
