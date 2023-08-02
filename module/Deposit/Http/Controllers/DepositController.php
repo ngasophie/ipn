@@ -17,6 +17,7 @@ class DepositController extends Controller
 
     /**
      * @OA\Post(
+     *     security={{"bearer_token":{}}},
      *     path="deposit/payment-via-qr",
      *     tags={"Deposit"},
      *     summary="API migrate dữ liệu config cọc",
@@ -52,7 +53,6 @@ class DepositController extends Controller
      *                      description="Bill"
      *                  ),
      *             )
-     *         )
      *         )
      *     ),
      *
