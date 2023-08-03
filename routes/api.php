@@ -20,10 +20,10 @@ Route::middleware(['enable_query_log', 'auth.iam'])->group(function () {
         return response_success($user->toArray());
     });
 
-    Route::group(['prefix' => 'cache-manager', 'controller' => \App\Http\Controllers\Api\CacheManagerController::class], function () {
-        Route::get('/flush-all', 'flushAllCache');
-        Route::get('/flush-tags', 'flushCacheTags');
-        Route::get('/flush-key', 'flushCacheKey');
+    Route::group(['prefix' => 'cache', 'controller' => \App\Http\Controllers\Api\CacheController::class], function () {
+        Route::get('/flush', 'flushCache');
+        Route::post('/set', 'setCache');
+        Route::get('/get', 'getCache');
     });
 });
 
