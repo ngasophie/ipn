@@ -90,7 +90,7 @@ class GhtkIdAuthService
                     'erp:hrm.deposit.write',
                 ];
                 break;
-            case 'wallet':
+            case 'eWallet':
                 $scopes = [
                     'virtual-account:qr-deposit.read'
                 ];
