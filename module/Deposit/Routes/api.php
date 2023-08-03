@@ -33,9 +33,9 @@ Route::group([
 });
 
 Route::group([
-    'middleware' => 'auth.iam_client:api_post_deposit',
     'prefix'     => 'deposit',
     'controller' => \Module\Deposit\Http\Controllers\DepositController::class,
 ], function () {
-    Route::post('/payment-via-qr', 'paymentViaQR');
+    Route::post('/payment-via-qr', 'paymentViaQR')->middleware('auth.iam_client:api_post_deposit');
+    Route::post('/generate-qr', 'generateQr')->middleware('auth.iam');
 });
