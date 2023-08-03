@@ -110,9 +110,9 @@ class CacheController extends Controller
      *
      *                 @OA\Property(
      *                     property="ttl",
-     *                     description="Time to live of cache, example: 5 minutes, 2 hours, 1 day,...",
-     *                     type="string",
-     *                     default="2 hours",
+     *                     description="Time to live of cache(second)",
+     *                     type="integer",
+     *                     default="2",
      *                 ),
      *                 @OA\Property(
      *                     property="tags",
@@ -138,7 +138,7 @@ class CacheController extends Controller
         $request->validate([
             'key'    => 'required|string',
             'value'  => 'required',
-            'ttl'    => ['nullable', new DatetimeIntervalRule()],
+            'ttl'    => 'nullable|int',
             'tags'   => 'nullable|array',
             'tags.*' => 'string',
         ]);

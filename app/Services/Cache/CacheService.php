@@ -53,15 +53,14 @@ class CacheService
     /**
      * @param string $key cache key
      * @param mixed $value cache value
-     * @param null|string $ttl time to life of cache
+     * @param null|int $ttl time to life of cache (second)
      * @param null|array|string $tags cache tags
      *
      * @return bool|null
      * @see https://php.net/manual/en/dateinterval.createfromdatestring.php
      */
-    public function setCache(string $key, $value, string|null $ttl = null, array|string|null $tags = null): ?bool
+    public function setCache(string $key, $value, int|null $ttl = null, array|string|null $tags = null): ?bool
     {
-        $ttl = !empty($ttl) ? \DateInterval::createFromDateString($ttl) : null;
         if (!empty($tags)) {
             return $this->cache->tags(\Arr::wrap($tags))->put($key, $value, $ttl);
         } else {
