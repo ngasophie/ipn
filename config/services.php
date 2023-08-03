@@ -20,5 +20,8 @@ return [
     ],
     'hrm-api' => [
         'domain'          => env('HRM_API_BASE_URL'),
+    ],
+    'wallet' => [
+        'domain'          => env('WALLET_DOMAIN'),
     ]
 ];
