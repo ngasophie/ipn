@@ -2,7 +2,7 @@
 
 namespace Module\Deposit\Services;
 
-use App\Services\Wallet\WalletService;
+use App\Services\EWallet\EWalletService;
 use App\Services\HRM\HrmService;
 use App\Support\Constants\AppErrorCodes;
 use Illuminate\Support\Facades\Auth;
@@ -95,8 +95,8 @@ class DepositService
                 'request_body' => json_encode($data)
             ]);
             // gen QR
-            $walletService = resolve(WalletService::class);
-            $res = $walletService->generateQR($data);
+            $eWalletService = resolve(EWalletService::class);
+            $res = $eWalletService->generateQR($data);
             if ($res && $res['success']) {
                 return [
                     'success' => true,

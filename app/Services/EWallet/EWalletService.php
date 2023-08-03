@@ -1,23 +1,23 @@
 <?php
 
-namespace App\Services\Wallet;
+namespace App\Services\EWallet;
 
 use App\Services\ExternalServices\ExternalService;
 use App\Services\GhtkIdAuth\GhtkIdAuthService;
 use Illuminate\Support\Facades\Http;
 
-class WalletService extends ExternalService
+class EWalletService extends ExternalService
 {
     public static int $TIMEOUT_LIMIT = 30; // seconds
 
     public function generateQR($data)
     {
         try {
-            $host = config('services.wallet.domain');
+            $host = config('services.eWallet.domain');
             $endpoint = '/api/qr-bank/deposit';
             $url = $host . $endpoint;
 
-            $response = Http::withToken(GhtkIdAuthService::authenticateErp('wallet'))
+            $response = Http::withToken(GhtkIdAuthService::authenticateErp('eWallet'))
                 ->timeout(self::$TIMEOUT_LIMIT)->post($url, $data);
             static::saveErrorLogIfFailed($response);
 
