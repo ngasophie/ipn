@@ -41,6 +41,7 @@ return [
     'date_equals'          => 'Trường :attribute phải là một ngày bằng với :date.',
     'date_format'          => 'Trường :attribute không giống với định dạng :format.',
     'date_or_datetime'     => 'Trường :attribute phải là một ngày hoặc thời gian hợp lệ.',
+    'time_interval'        => 'Trường :attribute phải là một giá trị bao gồm số và đơn vị thời gian hợp lệ. Ví dụ: "5 minutes", "2 hours", "1 day",...',
     'different'            => 'Trường :attribute và :other phải khác nhau.',
     'digits'               => 'Độ dài của trường :attribute phải gồm :digits chữ số.',
     'digits_between'       => 'Độ dài của trường :attribute phải nằm trong khoảng :min and :max chữ số.',

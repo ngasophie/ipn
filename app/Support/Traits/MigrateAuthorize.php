@@ -49,7 +49,7 @@ trait MigrateAuthorize
     public function canPer($ability, $type = '', $params = [], $throwException = true)
     {
         $cacheKey = "user_{$this->id}_has_$ability";
-        $result   = Cache::tags(config('permission.cache.key'))
+        $result   = Cache::tags(config('permission.cache.tag'))
             ->remember($cacheKey, config('permission.cache.ttl'), function () use ($ability) {
                 $hrmService = resolve(HrmService::class);
                 $response   = $hrmService->userCanPermission($this->id, $ability);
