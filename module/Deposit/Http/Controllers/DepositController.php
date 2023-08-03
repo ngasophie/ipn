@@ -77,7 +77,7 @@ class DepositController extends Controller
                 'request_body' => json_encode($request->all())
             ]);
             if (!empty($result['error'])) {
-                return response_error($result['errorCode'], $result['message']);
+                return response_error($result['errorCode'], $result['message'] ?? '');
             }
 
             return $result;
@@ -117,7 +117,7 @@ class DepositController extends Controller
         try {
             $result = $this->depositService->generateQr();
             if (!empty($result['error'])) {
-                return response_error($result['errorCode'], $result['message']);
+                return response_error($result['errorCode'], $result['message'] ?? '');
             }
 
             return $result;
