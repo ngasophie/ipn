@@ -30,4 +30,5 @@ Route::group([
 ], function () {
     Route::post('/migrate-data', 'migrateData');
     Route::get('/get-config', 'getConfig');
+    Route::post('/update-config', 'updateConfig');
 });

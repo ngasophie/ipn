@@ -164,4 +164,42 @@ class DepositConfigController extends Controller
             return response_error(AppErrorCodes::CODE_1000);
         }
     }
+
+    /**
+     * @OA\Post(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit-config/update-config",
+     *     tags={"DepositConfig"},
+     *     summary="Update bản ghi config cọc",
+     *
+     *     @OA\RequestBody(
+     *
+     *          @OA\MediaType(
+     *              mediaType="application/json",
+     *
+     *              @OA\Schema(
+     *                  required={"user_id"},
+     *
+     *                  @OA\Property(
+     *                      property="user_id",
+     *                      type="integer",
+     *                      description="Id nhân viên (user id)"
+     *                  ),
+     *             )
+     *         ),
+     *         required=true,
+     *     ),
+     *
+     *     @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *      )
+     *     )
+     */
+    public function updateConfig()
+    {
+
+    }
 }
