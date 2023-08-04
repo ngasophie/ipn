@@ -89,20 +89,11 @@ class DepositController extends Controller
     }
 
     /**
-     * @OA\Post(
+     * @OA\Get(
      *     security={{"bearer_token":{}}},
      *     path="/deposit/generate-qr",
      *     tags={"Deposit"},
      *     summary="API gen mã QR",
-     *
-     *     @OA\RequestBody(
-     *          required=true,
-     *
-     *          @OA\MediaType(mediaType="multipart/form-data",
-     *              @OA\Schema(
-     *             )
-     *         )
-     *     ),
      *
      *      @OA\Response(
      *          response=200,
