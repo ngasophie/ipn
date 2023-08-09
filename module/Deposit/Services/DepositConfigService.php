@@ -277,23 +277,6 @@ class DepositConfigService
         $this->provinceDepositConfigRepository->deleteByDepositAndProvince($depositId, $provinceDelete);
 
         $this->stationDepositConfigRepository->deleteByDepositAndStation($depositId, $stationDelete);
-
-        AdminLogHelper::insertLog([
-            'file_info'     => self::class . ':' . __LINE__,
-            'fromable_type' => DepositConfig::class,
-            'fromable_id'   => $depositId,
-            'admin_id'      => 1,
-            'table'         => 'deposit_configs',
-            'action'        => AdminLogHelper::INSERT,
-            'data_before'   => json_encode([]),
-            'data_after'    => json_encode([
-                'positions' => $positionDelete,
-                'work_types' => $workTypeDelete,
-                'region' => $regionDelete,
-                'provinces' => $provinceDelete,
-                'stations' => $stationDelete
-            ])
-        ]);
     }
 
     public function prepareDataUpdate($newData, $oldData)
@@ -375,6 +358,16 @@ class DepositConfigService
             $this->insertDataConfig($data['id'], $validate['data']['positions'] ?? [], $validate['data']['work_types'] ?? [], $data['region']['add'] ?? '', $validate['data']['provinces'] ?? [], $validate['data']['stations'] ?? []);
             $this->deleteDataConfig($data['id'], $dataUpdate['position_ids']['remove'] ?? [], $dataUpdate['work_type_ids']['remove'] ?? [], $dataUpdate['region']['remove'] ?? null, $dataUpdate['province_ids']['remove'] ?? [], $dataUpdate['station_ids']['remove'] ?? []);
 
+            AdminLogHelper::insertLog([
+                'file_info'     => self::class . ':' . __LINE__,
+                'fromable_type' => DepositConfig::class,
+                'fromable_id'   => $data['id'],
+                'admin_id'      => 1,
+                'table'         => 'deposit_configs',
+                'action'        => AdminLogHelper::UPDATE,
+                'data_before'   => json_encode($depositConfig),
+                'data_after'    => json_encode($dataUpdate)
+            ]);
             DB::commit();
 
             return ['success' => true, 'data' => []];
