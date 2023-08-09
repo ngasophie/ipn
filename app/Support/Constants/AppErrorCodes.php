@@ -66,6 +66,8 @@ class AppErrorCodes
     public const CODE_3002 = 3002; // Có lỗi xảy ra khi call sang Gchat
     public const CODE_3003 = 3003; // Không thêm được user vào group chat
 
+    public const CODE_4001 = 4001; // Không tồn tại bản ghi config cọc
+
     /* End Code cho API mobile */
     /**
      * @return string

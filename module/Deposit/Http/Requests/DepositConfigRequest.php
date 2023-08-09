@@ -38,6 +38,23 @@ class DepositConfigRequest extends FormRequest
                 ];
             case 'DELETE':
             case 'POST':
+                return [
+                    'id'         => 'required|integer',
+                    'department_id'         => 'required|integer',
+                    'position_ids'           => 'nullable|array',
+                    'position_ids.*'           => 'required|integer',
+                    'work_type_ids'           => 'required|array',
+                    'work_type_ids.*'           => 'nullable|integer',
+                    'from'         => 'nullable|date',
+                    'to' => 'nullable',
+                    'payment_money' => 'required|integer',
+                    'receivable_at_work' => 'required|integer',
+                    'province_ids'           => 'nullable|array',
+                    'province_ids.*'           => 'nullable|integer',
+                    'region' => 'nullable|string',
+                    'station_ids'           => 'nullable|array',
+                    'station_ids.*'           => 'nullable|integer',
+                ];
             case 'PUT':
             default:break;
         }

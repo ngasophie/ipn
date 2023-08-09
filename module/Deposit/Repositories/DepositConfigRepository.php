@@ -46,7 +46,6 @@ class DepositConfigRepository extends BaseRepository
 
     public function getConfigByIds($depositConfigIds)
     {
-        DB::enableQueryLog();
         return $this->_model->leftJoin('position_deposit_configs', 'position_deposit_configs.deposit_config_id', 'deposit_configs.id')
             ->leftJoin('work_type_deposit_configs', 'work_type_deposit_configs.position_deposit_config_id', 'position_deposit_configs.id')
             ->leftJoin('region_deposit_configs', 'region_deposit_configs.deposit_config_id', 'deposit_configs.id')

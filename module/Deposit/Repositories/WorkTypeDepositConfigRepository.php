@@ -12,4 +12,10 @@ class WorkTypeDepositConfigRepository extends BaseRepository
         return WorkTypeDepositConfig::class;
     }
 
+    public function deleteByDepositAndWt($depositId, $workTypeIds)
+    {
+        return $this->_model->where('deposit_config_id', $depositId)
+            ->whereIn('work_type_id', $workTypeIds)
+            ->delete();
+    }
 }

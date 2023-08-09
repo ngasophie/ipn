@@ -198,8 +198,31 @@ class DepositConfigController extends Controller
      *      )
      *     )
      */
-    public function updateConfig()
+    public function updateConfig(DepositConfigRequest $request)
     {
+        try {
+            $result = $this->depositConfigService->updateConfig($request->only([
+                'id',
+                'department_id',
+                'position_ids',
+                'work_type_ids',
+                'from',
+                'to',
+                'payment_money',
+                'receivable_at_work',
+                'province_ids',
+                'region',
+                'station_ids'
+            ]));
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode']);
+            }
 
+            return $result;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
     }
 }

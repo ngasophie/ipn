@@ -22,4 +22,6 @@ return [
     AppErrorCodes::CODE_1106 => 'IP không có quyền truy cập.',
     AppErrorCodes::CODE_1110 => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Nhân sự để được hỗ trợ',
 
+    AppErrorCodes::CODE_4001 => 'Không tồn tại bản ghi config cọc.',
+
 ];
