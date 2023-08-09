@@ -365,7 +365,7 @@ class DepositConfigService
                 'admin_id'      => 1,
                 'table'         => 'deposit_configs',
                 'action'        => AdminLogHelper::UPDATE,
-                'data_before'   => json_encode($depositConfig),
+                'data_before'   => json_encode($depositConfig->toArray()),
                 'data_after'    => json_encode($dataUpdate)
             ]);
             DB::commit();
