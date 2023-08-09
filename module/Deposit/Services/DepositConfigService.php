@@ -347,7 +347,7 @@ class DepositConfigService
                 return [
                     'success' => false,
                     'error' => true,
-                    'errorCode' => AppErrorCodes::CODE_4001
+                    'errorCode' => AppErrorCodes::CODE_4005
                 ];
             }
             $dataUpdate = $this->prepareDataUpdate($data, $depositConfig->toArray());
