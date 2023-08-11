@@ -3,6 +3,7 @@
 namespace Module\Deposit\Http\Controllers;
 
 use App\Support\Constants\AppErrorCodes;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Module\Deposit\Http\Requests\DepositConfigRequest;
@@ -187,17 +188,19 @@ class DepositConfigController extends Controller
      *                  @OA\Property(
      *                      property="position_ids",
      *                      type="array",
-     *                      description="Id vị trí"
+     *                      description="Id vị trí",
+     *                      @OA\Items(type="integer")
      *                  ),
      *                  @OA\Property(
      *                      property="work_type_ids",
      *                      type="array",
-     *                      description="Id hình thức làm việc"
+     *                      description="Id hình thức làm việc",
+     *                      @OA\Items(type="integer")
      *                  ),
      *                  @OA\Property(
      *                      property="from",
      *                      type="date",
-     *                      description="Từ ngày"
+     *                      description="Từ ngày",
      *                  ),
      *                  @OA\Property(
      *                      property="to",
@@ -222,12 +225,14 @@ class DepositConfigController extends Controller
      *                  @OA\Property(
      *                      property="province_ids",
      *                      type="array",
-     *                      description="Thành phố"
+     *                      description="Thành phố",
+     *                      @OA\Items(type="integer")
      *                  ),
      *                  @OA\Property(
      *                      property="station_ids",
      *                      type="array",
-     *                      description="Kho"
+     *                      description="Kho",
+     *                      @OA\Items(type="integer")
      *                  ),
      *             )
      *         ),
@@ -258,6 +263,57 @@ class DepositConfigController extends Controller
                 'region',
                 'station_ids'
             ]));
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode']);
+            }
+
+            return response_success([]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+
+    /**
+     * @OA\Delete(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit-config/delete-config",
+     *     tags={"DepositConfig"},
+     *     summary="Xoá 1 bản ghi config cọc",
+     *
+     *     @OA\RequestBody(
+     *
+     *          @OA\MediaType(
+     *              mediaType="application/json",
+     *
+     *              @OA\Schema(
+     *
+     *                  @OA\Property(
+     *                      property="id",
+     *                      type="integer",
+     *                      description="Id bản ghi config cọc"
+     *                  ),
+     *             )
+     *         ),
+     *         required=true,
+     *     ),
+     *
+     *     @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *      )
+     *     )
+     */
+    public function deleteConfig(Request $request)
+    {
+        $request->validate([
+            'id' => 'integer'
+        ]);
+        try {
+            $result = $this->depositConfigService->deleteConfig($request->id);
             if (!empty($result['error'])) {
                 return response_error($result['errorCode']);
             }

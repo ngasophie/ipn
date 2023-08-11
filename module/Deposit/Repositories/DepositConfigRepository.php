@@ -62,4 +62,9 @@ class DepositConfigRepository extends BaseRepository
                 DB::raw('group_concat(distinct station_deposit_configs.station_id) as station_ids')])
             ->groupBy('deposit_configs.id')->get();
     }
+
+    public function getById($id)
+    {
+        return $this->_model->where('id', $id)->first();
+    }
 }

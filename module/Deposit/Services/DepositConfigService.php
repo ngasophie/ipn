@@ -402,4 +402,30 @@ class DepositConfigService
             return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];
         }
     }
+
+    public function deleteConfig($id)
+    {
+        $existConfig = $this->depositConfigRepository->getById($id);
+        if (!$existConfig) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4005
+            ];
+        }
+        $deleteConfig = $this->depositConfigRepository->update($existConfig, ['is_deleted' => DepositConfig::DELETED]);
+
+        AdminLogHelper::insertLog([
+            'file_info'     => self::class . ':' . __LINE__,
+            'fromable_type' => DepositConfig::class,
+            'fromable_id'   => $existConfig->id,
+            'admin_id'      => 1,
+            'table'         => 'deposit_configs',
+            'action'        => AdminLogHelper::UPDATE,
+            'data_before'   => json_encode($existConfig->toArray()),
+            'data_after'    => json_encode($deleteConfig->toArray())
+        ]);
+
+        return ['success' => true, 'data' => []];
+    }
 }
