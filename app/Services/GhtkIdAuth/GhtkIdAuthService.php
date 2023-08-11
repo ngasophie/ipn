@@ -85,6 +85,16 @@ class GhtkIdAuthService
                     'erp:user.read-direct',
                 ];
                 break;
+            case 'deposit':
+                $scopes = [
+                    'erp:hrm.deposit.write',
+                ];
+                break;
+            case 'eWallet':
+                $scopes = [
+                    'virtual-account:qr-deposit.read'
+                ];
+            break;
             default:
                 $scopes = [];
         }

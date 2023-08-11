@@ -20,5 +20,8 @@ return [
     ],
     'hrm-api' => [
         'domain'          => env('HRM_API_BASE_URL'),
+    ],
+    'eWallet' => [
+        'domain'          => env('E_WALLET_DOMAIN', 'https://virtual-account.ghtkpay.vn'),
     ]
 ];

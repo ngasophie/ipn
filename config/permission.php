@@ -27,6 +27,6 @@ return [
         /*
          * The cache key used to store user permissions.
          */
-        'key' => 'user.permission.cache',
+        'tag' => 'user_permissions',
     ],
 ];
