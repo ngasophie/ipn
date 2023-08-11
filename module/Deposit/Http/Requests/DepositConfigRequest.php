@@ -41,10 +41,10 @@ class DepositConfigRequest extends FormRequest
                 return [
                     'id'         => 'required|integer',
                     'department_id'         => 'required|integer',
-                    'position_ids'           => 'nullable|array',
+                    'position_ids'           => 'required|array',
                     'position_ids.*'           => 'required|integer',
                     'work_type_ids'           => 'required|array',
-                    'work_type_ids.*'           => 'nullable|integer',
+                    'work_type_ids.*'           => 'required|integer',
                     'from'         => 'nullable|date|date_format:' . config('config.date_format'),
                     'to' => 'nullable|date|date_format:' . config('config.date_format'),
                     'payment_money' => 'required|integer',
