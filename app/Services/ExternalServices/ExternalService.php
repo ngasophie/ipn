@@ -157,7 +157,7 @@ abstract class ExternalService
      */
     public static function saveErrorLogIfFailed(Response $response, bool $always = false)
     {
-        if ($always || $response->failed() || empty($response['success'])) {
+        if ($always || $response->failed()) {
             static::saveLog($response);
         }
     }
