@@ -67,13 +67,15 @@ class DepositController extends Controller
     public function paymentViaQR(DepositHistoryRequest $request)
     {
         try {
+            $headers = getallheaders();
+            unset($headers['Authorization'], $headers['authorization']);
             $result = $this->depositService->paymentViaQR([...$request->only([
                 'ref_bank_id',
                 'user_id',
                 'deposited_money',
                 'bill_id',
             ]),
-                'request_header' => json_encode($request->header()),
+                'request_header' => json_encode($headers),
                 'request_body' => json_encode($request->all())
             ]);
             if (!empty($result['error'])) {
