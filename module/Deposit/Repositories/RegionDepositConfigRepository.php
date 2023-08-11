@@ -18,4 +18,11 @@ class RegionDepositConfigRepository extends BaseRepository
             ->whereIn('region', $regions)
             ->delete();
     }
+
+    public function getByDepositId($depositId, $region)
+    {
+        return $this->_model->where('deposit_config_id', $depositId)
+            ->where('region', $region)
+            ->first();
+    }
 }

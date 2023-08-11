@@ -19,4 +19,11 @@ class PositionDepositConfigRepository extends BaseRepository
             ->delete();
     }
 
+    public function getByDepositId($depositId, $positionId)
+    {
+        return $this->_model->where('deposit_config_id', $depositId)
+            ->where('position_id', $positionId)
+            ->first();
+    }
+
 }
