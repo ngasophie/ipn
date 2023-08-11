@@ -320,6 +320,29 @@ class DepositConfigService
         ];
     }
 
+    public function prepareDataInsert($dataAdd, $dataValidate)
+    {
+        $positionAdd = array_filter($dataValidate['positions'], function($i) use ($dataAdd) {
+            return in_array($i['id'], $dataAdd['position_ids']['add']);
+        });
+        $workTypeAdd = array_filter($dataValidate['work_types'], function($i) use ($dataAdd) {
+            return in_array($i['id'], $dataAdd['work_type_ids']['add']);
+        });
+        $provinceAdd = array_filter($dataValidate['provinces'], function($i) use ($dataAdd) {
+            return in_array($i, $dataAdd['province_ids']['add']);
+        });
+        $stationAdd = array_filter($dataValidate['stations'], function($i) use ($dataAdd) {
+            return in_array($i['id'], $dataAdd['station_ids']['add']);
+        });
+
+        return [
+            'positions' => $positionAdd,
+            'work_types' => $workTypeAdd,
+            'provinces' => $provinceAdd,
+            'stations' => $stationAdd,
+        ];
+    }
+
     public function updateConfig($data)
     {
         try {
@@ -355,7 +378,9 @@ class DepositConfigService
                 'payment_money' => $data['payment_money'],
                 'receivable_at_work' => $data['receivable_at_work'],
             ]);
-            $this->insertDataConfig($data['id'], $validate['data']['positions'] ?? [], $validate['data']['work_types'] ?? [], $data['region']['add'] ?? '', $validate['data']['provinces'] ?? [], $validate['data']['stations'] ?? []);
+
+            $dataInsert = $this->prepareDataInsert($dataUpdate, $validate['data']);
+            $this->insertDataConfig($data['id'], $dataInsert['positions'] ?? [], $dataInsert['work_types'] ?? [], $data['region']['add'] ?? '', $dataInsert['provinces'] ?? [], $dataInsert['stations'] ?? []);
             $this->deleteDataConfig($data['id'], $dataUpdate['position_ids']['remove'] ?? [], $dataUpdate['work_type_ids']['remove'] ?? [], $dataUpdate['region']['remove'] ?? null, $dataUpdate['province_ids']['remove'] ?? [], $dataUpdate['station_ids']['remove'] ?? []);
 
             AdminLogHelper::insertLog([

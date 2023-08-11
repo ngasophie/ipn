@@ -178,12 +178,56 @@ class DepositConfigController extends Controller
      *              mediaType="application/json",
      *
      *              @OA\Schema(
-     *                  required={"user_id"},
      *
      *                  @OA\Property(
-     *                      property="user_id",
+     *                      property="department_id",
      *                      type="integer",
-     *                      description="Id nhân viên (user id)"
+     *                      description="Id bộ phận"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="position_ids",
+     *                      type="array",
+     *                      description="Id vị trí"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="work_type_ids",
+     *                      type="array",
+     *                      description="Id hình thức làm việc"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="from",
+     *                      type="date",
+     *                      description="Từ ngày"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="to",
+     *                      type="date",
+     *                      description="Đến ngày"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="payment_money",
+     *                      type="integer",
+     *                      description="Số tiền phải đóng"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="receivable_at_work",
+     *                      type="integer",
+     *                      description="Số tiền phải đóng lúc nhận việc"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="region",
+     *                      type="string",
+     *                      description="Miền"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="province_ids",
+     *                      type="array",
+     *                      description="Thành phố"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="station_ids",
+     *                      type="array",
+     *                      description="Kho"
      *                  ),
      *             )
      *         ),
