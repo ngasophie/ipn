@@ -180,6 +180,12 @@ class DepositConfigController extends Controller
      *              @OA\Schema(
      *
      *                  @OA\Property(
+     *                      property="id",
+     *                      type="integer",
+     *                      description="Id config"
+     *                  ),
+     *
+     *                  @OA\Property(
      *                      property="department_id",
      *                      type="integer",
      *                      description="Id bộ phận"
@@ -187,12 +193,14 @@ class DepositConfigController extends Controller
      *                  @OA\Property(
      *                      property="position_ids",
      *                      type="array",
-     *                      description="Id vị trí"
+     *                      description="Id vị trí",
+     *                      @OA\Items(type="integer")
      *                  ),
      *                  @OA\Property(
      *                      property="work_type_ids",
      *                      type="array",
-     *                      description="Id hình thức làm việc"
+     *                      description="Id hình thức làm việc",
+     *                      @OA\Items(type="integer")
      *                  ),
      *                  @OA\Property(
      *                      property="from",
@@ -222,12 +230,14 @@ class DepositConfigController extends Controller
      *                  @OA\Property(
      *                      property="province_ids",
      *                      type="array",
-     *                      description="Thành phố"
+     *                      description="Thành phố",
+     *                      @OA\Items(type="integer")
      *                  ),
      *                  @OA\Property(
      *                      property="station_ids",
      *                      type="array",
-     *                      description="Kho"
+     *                      description="Kho",
+     *                      @OA\Items(type="integer")
      *                  ),
      *             )
      *         ),
