@@ -249,6 +249,7 @@ class DepositConfigController extends Controller
      */
     public function updateConfig(DepositConfigRequest $request)
     {
+        Auth::user()->canPer('deposit-config.update');
         try {
             $result = $this->depositConfigService->updateConfig($request->only([
                 'id',
@@ -312,6 +313,7 @@ class DepositConfigController extends Controller
         $request->validate([
             'id' => 'integer'
         ]);
+        Auth::user()->canPer('deposit-config.delete');
         try {
             $result = $this->depositConfigService->deleteConfig($request->id);
             if (!empty($result['error'])) {
