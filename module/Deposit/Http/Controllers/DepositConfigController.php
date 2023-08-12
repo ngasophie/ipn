@@ -181,6 +181,12 @@ class DepositConfigController extends Controller
      *              @OA\Schema(
      *
      *                  @OA\Property(
+     *                      property="id",
+     *                      type="integer",
+     *                      description="Id config"
+     *                  ),
+     *
+     *                  @OA\Property(
      *                      property="department_id",
      *                      type="integer",
      *                      description="Id bộ phận"
@@ -265,10 +271,10 @@ class DepositConfigController extends Controller
                 'station_ids'
             ]));
             if (!empty($result['error'])) {
-                return response_error($result['errorCode']);
+                return response_error($result['errorCode'], $result['message'] ?? '');
             }
 
-            return response_success([]);
+            return $result;
         } catch (\Throwable $e) {
             report($e);
 

@@ -61,6 +61,11 @@ class DepositConfigService
 
     public function migrateDataConfigByPosition($data)
     {
+        $existConfig = $this->positionDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['position_id']);
+        if ($existConfig) {
+            return $existConfig;
+        }
+
         return $this->positionDepositConfigRepository->create([
             'deposit_config_id' => $data['deposit_config_id'],
             'position_id' => $data['position_id'],
@@ -73,6 +78,10 @@ class DepositConfigService
 
     public function migrateDataConfigByWorkType($data)
     {
+        $existConfig = $this->workTypeDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['position_config_id'], $data['work_type_id']);
+        if ($existConfig) {
+            return $existConfig;
+        }
         return $this->workTypeDepositConfigRepository->create([
             'deposit_config_id' => $data['deposit_config_id'],
             'position_deposit_config_id' => $data['position_config_id'],
@@ -86,6 +95,10 @@ class DepositConfigService
 
     public function migrateDataConfigByRegion($data)
     {
+        $existConfig = $this->regionDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['region']);
+        if ($existConfig) {
+            return $existConfig;
+        }
         return $this->regionDepositConfigRepository->create([
             'deposit_config_id' => $data['deposit_config_id'],
             'region' => $data['region'],
@@ -98,6 +111,10 @@ class DepositConfigService
 
     public function migrateDataConfigByProvince($data)
     {
+        $existConfig = $this->provinceDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['region_config_id'], $data['province_id']);
+        if ($existConfig) {
+            return $existConfig;
+        }
         return $this->provinceDepositConfigRepository->create([
             'deposit_config_id' => $data['deposit_config_id'],
             'region_deposit_config_id' => $data['region_config_id'],
@@ -111,6 +128,10 @@ class DepositConfigService
 
     public function migrateDataConfigByStation($data)
     {
+        $existConfig = $this->stationDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['province_config_id'], $data['station_id']);
+        if ($existConfig) {
+            return $existConfig;
+        }
         return $this->stationDepositConfigRepository->create([
             'deposit_config_id' => $data['deposit_config_id'],
             'province_deposit_config_id' => $data['province_config_id'],
@@ -230,7 +251,7 @@ class DepositConfigService
             }
         }
 
-        if (!empty($region)) {
+        if (!empty($regionInsert)) {
             $region = $this->migrateDataConfigByRegion([...$initData,
                 'region' => $regionInsert,
             ]);
@@ -320,28 +341,6 @@ class DepositConfigService
         ];
     }
 
-    public function prepareDataInsert($dataAdd, $dataValidate)
-    {
-        $positionAdd = array_filter($dataValidate['positions'], function($i) use ($dataAdd) {
-            return in_array($i['id'], $dataAdd['position_ids']['add']);
-        });
-        $workTypeAdd = array_filter($dataValidate['work_types'], function($i) use ($dataAdd) {
-            return in_array($i['id'], $dataAdd['work_type_ids']['add']);
-        });
-        $provinceAdd = array_filter($dataValidate['provinces'], function($i) use ($dataAdd) {
-            return in_array($i, $dataAdd['province_ids']['add']);
-        });
-        $stationAdd = array_filter($dataValidate['stations'], function($i) use ($dataAdd) {
-            return in_array($i['id'], $dataAdd['station_ids']['add']);
-        });
-
-        return [
-            'positions' => $positionAdd,
-            'work_types' => $workTypeAdd,
-            'provinces' => $provinceAdd,
-            'stations' => $stationAdd,
-        ];
-    }
 
     public function updateConfig($data)
     {
@@ -378,9 +377,7 @@ class DepositConfigService
                 'payment_money' => $data['payment_money'],
                 'receivable_at_work' => $data['receivable_at_work'],
             ]);
-
-            $dataInsert = $this->prepareDataInsert($dataUpdate, $validate['data']);
-            $this->insertDataConfig($data['id'], $dataInsert['positions'] ?? [], $dataInsert['work_types'] ?? [], $data['region']['add'] ?? '', $dataInsert['provinces'] ?? [], $dataInsert['stations'] ?? []);
+            $this->insertDataConfig($data['id'], $validate['data']['positions'] ?? [], $validate['data']['work_types'] ?? [], $data['region'], $data['province_ids'] ?? [], $validate['data']['stations'] ?? []);
             $this->deleteDataConfig($data['id'], $dataUpdate['position_ids']['remove'] ?? [], $dataUpdate['work_type_ids']['remove'] ?? [], $dataUpdate['region']['remove'] ?? null, $dataUpdate['province_ids']['remove'] ?? [], $dataUpdate['station_ids']['remove'] ?? []);
 
             AdminLogHelper::insertLog([

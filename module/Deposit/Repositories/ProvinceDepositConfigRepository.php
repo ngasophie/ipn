@@ -18,4 +18,12 @@ class ProvinceDepositConfigRepository extends BaseRepository
             ->whereIn('province_id', $provinceIds)
             ->delete();
     }
+
+    public function getByDepositId($depositId, $regionConfigId, $provinceId)
+    {
+        return $this->_model->where('deposit_config_id', $depositId)
+            ->where('region_deposit_config_id', $regionConfigId)
+            ->where('province_id', $provinceId)
+            ->first();
+    }
 }
