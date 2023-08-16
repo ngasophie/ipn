@@ -71,6 +71,11 @@ class AppErrorCodes
     public const CODE_4003 = 4003; // Có lỗi khi gọi dịch vụ HRM
 
     public const CODE_4005 = 4005; // Không tồn tại bản ghi config cọc
+    public const CODE_4006 = 4006; // Bộ phận không hợp lệ
+    public const CODE_4007 = 4007; // Vị trí không hợp lệ
+    public const CODE_4008 = 4008; // Loại hình làm việc không hợp lệ
+    public const CODE_4009 = 4009; // Thành phố làm việc không hợp lệ
+    public const CODE_4010 = 4010; // Kho làm việc không hợp lệ
 
     /* End Code cho API mobile */
     /**

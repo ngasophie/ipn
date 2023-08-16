@@ -5,6 +5,8 @@ namespace Module\Deposit\Services;
 use App\Services\HRM\HrmService;
 use App\Support\AdminLogHelper;
 use App\Support\Constants\AppErrorCodes;
+use App\Support\GraphqlQueries\DepartmentAndLocationQueries;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Module\Deposit\Http\Resources\DepositConfigResource;
@@ -265,7 +267,7 @@ class DepositConfigService
         }
         foreach ($stationInsert as $item) {
             $this->migrateDataConfigByStation([...$initData,
-                'province_config_id' => $item['province_id'],
+                'province_config_id' => $item['province']['id'],
                 'station_id' => $item['id'],
             ]);
         }
@@ -341,9 +343,84 @@ class DepositConfigService
         ];
     }
 
+    public function validateDataUpdateConfig($dataUpdate)
+    {
+        $hrmService = resolve(HrmService::class);
+        $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationQueries([
+            'department_id' => $dataUpdate['department_id'],
+            'position_ids' => implode(',', $dataUpdate['position_ids']),
+            'work_type_ids' => implode(',', $dataUpdate['work_type_ids']),
+            'region' => $dataUpdate['region'],
+            'province_ids' => !empty($dataUpdate['province_ids']) ? implode(',', $dataUpdate['province_ids']) : null,
+            'station_ids' => !empty($dataUpdate['station_ids']) ? implode(',', $dataUpdate['station_ids']) : null,
+        ]))['data'];
+        // Check department exist
+        $department =  $res['Department']['id'];
+        $positions =  $res['PositionListing']['data'];
+        $workTypes =  $res['WorkTypeListing']['data'];
+        $provinces =  $res['ProvinceListing']['data'];
+        $stations =  $res['StationListing']['data'];
+
+        if ($dataUpdate['department_id'] != $department) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4006
+            ];
+        }
+        if (array_diff($dataUpdate['position_ids'], Arr::pluck($positions, 'id'))) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4007
+            ];
+        }
+        if (array_diff($dataUpdate['work_type_ids'], Arr::pluck($workTypes, 'id'))) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4008
+            ];
+        }
+        if (array_diff(Arr::pluck($positions, 'group_type'), Arr::pluck($workTypes, 'group_type'))) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4008
+            ];
+        }
+        if (array_diff($dataUpdate['province_ids'], Arr::pluck($provinces, 'id'))) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4009
+            ];
+        }
+        if (array_diff($dataUpdate['station_ids'], Arr::pluck($stations, 'id'))) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4010
+            ];
+        }
+
+        return [
+            'success' => true,
+            'data' => [
+                'department_id'  => $department,
+                'position_ids'   => $positions,
+                'work_type_ids'  => $workTypes,
+                'region'         => $dataUpdate['region']?? [],
+                'province_ids'   => $provinces,
+                'station_ids'    => $stations,
+            ]
+        ];
+    }
 
     public function updateConfig($data)
     {
+
+        $this->validateDataUpdateConfig($data);
         try {
             DB::beginTransaction();
 
@@ -357,15 +434,7 @@ class DepositConfigService
             }
             $dataUpdate = $this->prepareDataUpdate($data, $depositConfig->toArray());
             // Validate department
-            $hrmService = resolve(HrmService::class);
-            $validate = $hrmService->interactWithHrm(HrmService::HRM_API['deposit-config-validate'], [
-                'department_id'  => $data['department_id'],
-                'position_ids'   => $data['position_ids']  ?? [],
-                'work_type_ids'  => $data['work_type_ids'] ?? [],
-                'region'         => $data['region']?? [],
-                'province_ids'   => $data['province_ids'] ?? [],
-                'station_ids'    => $data['station_ids'] ?? [],
-            ]);
+            $validate = $this->validateDataUpdateConfig($data);
 
             if (!$validate['success']) {
                 return $validate;
@@ -377,7 +446,7 @@ class DepositConfigService
                 'payment_money' => $data['payment_money'],
                 'receivable_at_work' => $data['receivable_at_work'],
             ]);
-            $this->insertDataConfig($data['id'], $validate['data']['positions'] ?? [], $validate['data']['work_types'] ?? [], $data['region'], $data['province_ids'] ?? [], $validate['data']['stations'] ?? []);
+            $this->insertDataConfig($data['id'], $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $data['region'], $data['province_ids'] ?? [], $validate['data']['station_ids'] ?? []);
             $this->deleteDataConfig($data['id'], $dataUpdate['position_ids']['remove'] ?? [], $dataUpdate['work_type_ids']['remove'] ?? [], $dataUpdate['region']['remove'] ?? null, $dataUpdate['province_ids']['remove'] ?? [], $dataUpdate['station_ids']['remove'] ?? []);
 
             AdminLogHelper::insertLog([
