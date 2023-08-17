@@ -6,6 +6,7 @@ use App\Support\Constants\AppErrorCodes;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Module\Deposit\Http\Requests\DepositConfigRequest;
 use Module\Deposit\Jobs\MigrateDataConfigJob;
 use Module\Deposit\Services\DepositConfigService;
@@ -319,7 +320,9 @@ class DepositConfigController extends Controller
         $request->validate([
             'id' => 'integer'
         ]);
+        Log::info(1);
         Auth::user()->canPer('deposit-config.delete');
+        Log::info(2);
         try {
             $result = $this->depositConfigService->deleteConfig($request->id);
             if (!empty($result['error'])) {
