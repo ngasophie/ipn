@@ -11,13 +11,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
     public static int $RETRY_LIMIT   = 2;
     public static int $TIMEOUT_LIMIT = 30; // seconds
 
-    public const HRM_API = [
-        'deposit-config-validate' => [
-            'end_point' => '/erp/deposit-config/valid-data-update',
-            'auth' => 'erp:hrm.deposit.read-direct',
-            'method' => 'GET'
-        ]
-    ];
+    public const HRM_API = [];
 
     public function getListDocument()
     {

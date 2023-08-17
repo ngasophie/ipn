@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class DepositConfig extends Model
 {
     protected $fillable = [
+        'id',
         'department_id',
         'payment_money',
         'receivable_at_work',
