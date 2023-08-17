@@ -30,6 +30,8 @@ Route::group([
 ], function () {
     Route::post('/migrate-data', 'migrateData');
     Route::get('/get-config', 'getConfig');
+    Route::post('/update-config', 'updateConfig');
+    Route::delete('/delete-config', 'deleteConfig');
 });
 
 Route::group([

@@ -15,8 +15,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AdminLog extends Model
 {
-    protected $connection = 'mysql_erp_log';
-
     protected $table = 'admin_logs';
     /**
      * @var array
