@@ -54,7 +54,9 @@ class Handler extends ExceptionHandler
     {
         // Lỗi token không hợp lệ
         if ($e instanceof InvalidClaimException
-            || $e instanceof ValidationException) {
+            || $e instanceof ValidationException
+            || $e instanceof UnauthorizedException
+        ) {
             return;
         }
         $userAgent    = request()->header('user-agent');
