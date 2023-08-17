@@ -378,8 +378,6 @@ class DepositConfigService
 
     public function updateConfig($data)
     {
-
-        $this->validateDataUpdateConfig($data);
         try {
             DB::beginTransaction();
 
