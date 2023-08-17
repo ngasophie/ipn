@@ -47,7 +47,7 @@ class DepositConfigService
 
     public function migrateDataConfigByDepartment($data)
     {
-        return $this->depositConfigRepository->create([
+        $dataUpdate = [
             'department_id' => $data['department_id'],
             'payment_money' => $data['payment_money'],
             'receivable_at_work' => $data['receivable_at_work'],
@@ -58,7 +58,12 @@ class DepositConfigService
             'modified_by' => $data['modified_by'],
             'created' => $data['created'],
             'modified' => $data['modified'],
-        ]);
+        ];
+        if (!empty($data['id'])) {
+            $dataUpdate = [...$dataUpdate, ...['id' => $data['id']]];
+        }
+
+        return $this->depositConfigRepository->create($dataUpdate);
     }
 
     public function migrateDataConfigByPosition($data)
@@ -148,55 +153,46 @@ class DepositConfigService
     public function migrateData()
     {
         try {
-            DB::beginTransaction();
-
             $response = HrmService::graphQl(DepositConfigQueries::DepositConfigListing(['status' => "enable"]));
             foreach ($response['data']['DepositConfigListing']['data'] as $item) {
-                // Lưu theo department
-                if (!empty($item['department_id'])) {
-                    $depositConfig = $this->migrateDataConfigByDepartment($item);
-                    // Lưu theo position_ids
-                    if (!empty($item['position_ids'])) {
-                        $positionIds = array_filter(explode(',', $item['position_ids']));
-                        foreach ($positionIds as $positionId) {
-                            $positionDeposit = $this->migrateDataConfigByPosition([...$item, ...['deposit_config_id' => $depositConfig->id, 'position_id' => $positionId]]);
-                            // Lưu theo work_type_id
-                            if (!empty($item['work_type_id'])) {
-                                $workTypeIds = array_filter(explode(',', $item['work_type_id']));
-                                foreach ($workTypeIds as $workTypeId) {
-                                    $this->migrateDataConfigByWorkType(
-                                        [...$item, ...['deposit_config_id' => $depositConfig->id, 'position_config_id' => $positionDeposit->id, 'work_type_id' => $workTypeId]]
-                                    );
-                                }
+                try {
+                    DB::beginTransaction();
+                    // Lưu theo department
+                    if (!empty($item['department_id'])) {
+                        $validate = $this->validateDataUpdateConfig([
+                            'department_id' => $item['department_id'],
+                            'position_ids' => array_filter(explode(',', $item['position_ids'])),
+                            'work_type_ids' => array_filter(explode(',', $item['work_type_id'])),
+                            'region' => $item['region'],
+                            'province_ids' => array_filter(explode(',', $item['provinceId'])),
+                            'station_ids' => array_filter(explode(',', $item['stationId'])),
+                        ]);
+                        if ($validate['success']) {
+                            $depositConfig = $this->depositConfigRepository->getConfigByIds([$item['id']])->first();
+                            if ($depositConfig) {
+                                $oldPosition = $depositConfig->position_ids ? explode(',', $depositConfig->position_ids) : [];
+                                $oldWt = $depositConfig->work_type_ids ? explode(',', $depositConfig->work_type_ids) : [];
+                                $oldProvince= $depositConfig->province_ids ? explode(',', $depositConfig->province_ids) : [];
+                                $oldStation = $depositConfig->station_ids ? explode(',', $depositConfig->station_ids) : [];
+                                $this->deleteDataConfig($item['id'], $oldPosition, $oldWt, $depositConfig->region, $oldProvince, $oldStation);
+                            } else {
+                                $depositConfig = $this->migrateDataConfigByDepartment($item);
                             }
+
+                            $this->insertDataConfig($depositConfig->id, $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $item['region'], array_filter(explode(',', $item['provinceId'])) ?? [], $validate['data']['station_ids'] ?? []);
+                            DB::commit();
                         }
                     }
-                    if (!empty($item['region'])) {
-                        $regionConfig = $this->migrateDataConfigByRegion([...$item, ...['deposit_config_id' => $depositConfig->id, 'region' => $item['region']]]);
-                        if (!empty($item['provinceId'])) {
-                            $provinceIds = array_filter(explode(',', $item['provinceId']));
-                            foreach ($provinceIds as $province) {
-                                $provinceConfig = $this->migrateDataConfigByProvince([...$item, ...['deposit_config_id' => $depositConfig->id, 'region_config_id' => $regionConfig->id, 'province_id' => $province]]);
-                                if (!empty($item['stationId'])) {
-                                    $stationIds = array_filter(explode(',', $item['stationId']));
-                                    foreach ($stationIds as $station) {
-                                        $this->migrateDataConfigByStation([...$item, ...['deposit_config_id' => $depositConfig->id, 'province_config_id' => $provinceConfig->id, 'station_id' => $station]]);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                } catch (\Exception $e) {
+                    DB::rollBack();
                 }
             }
-
-            DB::commit();
 
             return [
                 'success' => true,
                 'data' => []
             ];
         } catch (\Exception $e) {
-            DB::rollBack();
             report($e);
 
             return [
