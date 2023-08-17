@@ -3,6 +3,7 @@
 namespace Module\Deposit\Http\Controllers;
 
 use App\Support\Constants\AppErrorCodes;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Module\Deposit\Http\Requests\DepositConfigRequest;
@@ -205,7 +206,7 @@ class DepositConfigController extends Controller
      *                  @OA\Property(
      *                      property="from",
      *                      type="date",
-     *                      description="Từ ngày"
+     *                      description="Từ ngày",
      *                  ),
      *                  @OA\Property(
      *                      property="to",
@@ -254,6 +255,7 @@ class DepositConfigController extends Controller
      */
     public function updateConfig(DepositConfigRequest $request)
     {
+        Auth::user()->canPer('deposit-config.update');
         try {
             $result = $this->depositConfigService->updateConfig($request->only([
                 'id',
@@ -273,6 +275,58 @@ class DepositConfigController extends Controller
             }
 
             return $result;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+
+    /**
+     * @OA\Delete(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit-config/delete-config",
+     *     tags={"DepositConfig"},
+     *     summary="Xoá 1 bản ghi config cọc",
+     *
+     *     @OA\RequestBody(
+     *
+     *          @OA\MediaType(
+     *              mediaType="application/json",
+     *
+     *              @OA\Schema(
+     *
+     *                  @OA\Property(
+     *                      property="id",
+     *                      type="integer",
+     *                      description="Id bản ghi config cọc"
+     *                  ),
+     *             )
+     *         ),
+     *         required=true,
+     *     ),
+     *
+     *     @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *      )
+     *     )
+     */
+    public function deleteConfig(Request $request)
+    {
+        $request->validate([
+            'id' => 'integer'
+        ]);
+        Auth::user()->canPer('deposit-config.delete');
+        try {
+            $result = $this->depositConfigService->deleteConfig($request->id);
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode']);
+            }
+
+            return response_success([]);
         } catch (\Throwable $e) {
             report($e);
 

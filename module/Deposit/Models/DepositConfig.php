@@ -22,6 +22,8 @@ class DepositConfig extends Model
     public const PAGE = 1;
     public const LIMIT = 10;
 
+    public const DELETED = 1;
+
     /**
      * The name of the "created at" column.
      *

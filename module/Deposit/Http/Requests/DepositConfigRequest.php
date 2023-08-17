@@ -4,6 +4,7 @@ namespace Module\Deposit\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Module\Deposit\Models\RegionDepositConfig;
 
 class DepositConfigRequest extends FormRequest
 {
@@ -51,7 +52,7 @@ class DepositConfigRequest extends FormRequest
                     'receivable_at_work' => 'required|integer|min:0',
                     'province_ids'           => 'nullable|array',
                     'province_ids.*'           => 'nullable|integer',
-                    'region' => 'nullable|string',
+                    'region' => 'nullable|string| ' . Rule::in(RegionDepositConfig::REGION_CODE),
                     'station_ids'           => 'nullable|array',
                     'station_ids.*'           => 'nullable|integer',
                 ];
