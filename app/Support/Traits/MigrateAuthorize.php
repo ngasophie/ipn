@@ -72,8 +72,11 @@ trait MigrateAuthorize
         if (!$throwException) {
             return false;
         }
+        Log::info(3);
+
 
         throw UnauthorizedException::forPermissions([$ability], $result['message'] ?? '');
+
     }
 
     /**
