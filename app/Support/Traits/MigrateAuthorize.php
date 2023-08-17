@@ -5,6 +5,7 @@ namespace App\Support\Traits;
 use App\Contracts\HrmService;
 use App\Exceptions\UnauthorizedException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 trait MigrateAuthorize
 {
@@ -53,6 +54,7 @@ trait MigrateAuthorize
             ->remember($cacheKey, config('permission.cache.ttl'), function () use ($ability) {
                 $hrmService = resolve(HrmService::class);
                 $response   = $hrmService->userCanPermission($this->id, $ability);
+                Log::info('call hrm');
 
                 if (empty($response)) {
                     return null;
@@ -60,6 +62,8 @@ trait MigrateAuthorize
 
                 return $response;
             });
+        Log::info('k call hrm');
+
 
         if ($result['success']) {
             return true;
