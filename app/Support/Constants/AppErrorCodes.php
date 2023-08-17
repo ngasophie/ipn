@@ -70,6 +70,8 @@ class AppErrorCodes
     public const CODE_4002 = 4002; // Có lỗi khi gọi dịch vụ Ví
     public const CODE_4003 = 4003; // Có lỗi khi gọi dịch vụ HRM
 
+    public const CODE_4005 = 4005; // Không tồn tại bản ghi config cọc
+
     /* End Code cho API mobile */
     /**
      * @return string

@@ -11,6 +11,14 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
     public static int $RETRY_LIMIT   = 2;
     public static int $TIMEOUT_LIMIT = 30; // seconds
 
+    public const HRM_API = [
+        'deposit-config-validate' => [
+            'end_point' => '/erp/deposit-config/valid-data-update',
+            'auth' => 'erp:hrm.deposit.read-direct',
+            'method' => 'GET'
+        ]
+    ];
+
     public function getListDocument()
     {
         try {
@@ -203,6 +211,27 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             $data = ['user_id' => $userId, 'team_type' => $teamType, 'group_type' => $groupType];
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp())->get($url, $data);
+
+            self::saveErrorLogIfFailed($response);
+
+            return $response->json();
+        } catch (\Throwable $e) {
+            return static::handleException($e);
+        }
+    }
+
+    public function interactWithHrm($api, $params)
+    {
+        try {
+            $host     = config('services.hrm-api.domain');
+            $url      = $host . $api['end_point'];
+            $request = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']));
+            $response = match ($api['method']) {
+                'GET' => $request->get($url, $params),
+                'POST' => $request->post($url, $params),
+                'PUT' => $request->put($url, $params),
+                'DELETE' => $request->delete($url, $params)
+            };
 
             self::saveErrorLogIfFailed($response);
 

@@ -26,4 +26,6 @@ return [
     AppErrorCodes::CODE_4002 => 'Có lỗi khi gọi dịch vụ Ví.',
     AppErrorCodes::CODE_4003 => 'Có lỗi khi gọi dịch vụ HRM.',
 
+    AppErrorCodes::CODE_4005 => 'Không tồn tại bản ghi config cọc.',
+
 ];

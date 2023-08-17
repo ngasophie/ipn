@@ -46,7 +46,6 @@ class DepositConfigRepository extends BaseRepository
 
     public function getConfigByIds($depositConfigIds)
     {
-        DB::enableQueryLog();
         return $this->_model->leftJoin('position_deposit_configs', 'position_deposit_configs.deposit_config_id', 'deposit_configs.id')
             ->leftJoin('work_type_deposit_configs', 'work_type_deposit_configs.position_deposit_config_id', 'position_deposit_configs.id')
             ->leftJoin('region_deposit_configs', 'region_deposit_configs.deposit_config_id', 'deposit_configs.id')
@@ -62,5 +61,10 @@ class DepositConfigRepository extends BaseRepository
                 DB::raw('group_concat(distinct province_deposit_configs.province_id) as province_ids'),
                 DB::raw('group_concat(distinct station_deposit_configs.station_id) as station_ids')])
             ->groupBy('deposit_configs.id')->get();
+    }
+
+    public function getById($id)
+    {
+        return $this->_model->where('id', $id)->first();
     }
 }
