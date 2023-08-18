@@ -12,10 +12,9 @@ class ProvinceDepositConfigRepository extends BaseRepository
         return ProvinceDepositConfig::class;
     }
 
-    public function deleteByDepositAndProvince($depositId, $provinceIds)
+    public function deleteByDeposit($depositId)
     {
         return $this->_model->where('deposit_config_id', $depositId)
-            ->whereIn('province_id', $provinceIds)
             ->delete();
     }
 

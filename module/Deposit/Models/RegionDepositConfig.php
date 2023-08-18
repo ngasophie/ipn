@@ -28,6 +28,14 @@ class RegionDepositConfig extends Model
         self::REGION_MN,
     ];
 
+    public const REGION_NAME = [
+        self::REGION_HN  => 'Hà Nội',
+        self::REGION_HCM => 'Hồ Chí Minh',
+        self::REGION_MB  => 'Miền Bắc',
+        self::REGION_MT  => 'Miền Trung',
+        self::REGION_MN  => 'Miền Nam',
+    ];
+
     /**
      * The name of the "created at" column.
      *
