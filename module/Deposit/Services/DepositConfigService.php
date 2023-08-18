@@ -423,7 +423,7 @@ class DepositConfigService
     {
         $configs = $this->depositConfigRepository->getAll();
         $hrmService = resolve(HrmService::class);
-        $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries())['data'];
+        $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries(['limit' => 20000]))['data'];
         $department =  collect($res['DepartmentListing']['data']);
         $positions =  collect($res['PositionListing']['data']);
         $workTypes =  collect($res['WorkTypeListing']['data']);

@@ -30,15 +30,14 @@ class DepositConfigExportResource extends ResourceCollection
     public function toArray(Request $request): array
     {
         $department = $this->extraInfo['departments']->where('id', $this->department_id)->first();
-        $positions = !empty($this->position_ids) ? $this->extraInfo['positions']->whereIn('id', array_filter(explode(',', $this->position_ids)))->pluck('position_name')->toArray() : [];
-        $workTypes = !empty($this->work_type_ids) ? $this->extraInfo['workTypes']->whereIn('id', array_filter(explode(',', $this->work_type_ids)))->pluck('work_type_description')->toArray() : [];
-        $provinceIds = !empty($this->province_ids) ? $this->extraInfo['provinces']->whereIn('id', array_filter(explode(',', $this->province_ids)))->pluck('name')->toArray() : [];
-        $stations = !empty($this->station_ids) ? $this->extraInfo['stations']->whereIn('id', array_filter(explode(',', $this->station_ids)))->pluck('name')->toArray() : [];
-
+        $positions = !empty($this->position_ids) ? $this->extraInfo['positions']->whereIn('id', array_filter(explode(',', $this->position_ids)))->sortBy('position_name')->pluck('position_name')->toArray() : [];
+        $workTypes = !empty($this->work_type_ids) ? $this->extraInfo['workTypes']->whereIn('id', array_filter(explode(',', $this->work_type_ids)))->sortBy('work_type_description')->pluck('work_type_description')->toArray() : [];
+        $provinceIds = !empty($this->province_ids) ? $this->extraInfo['provinces']->whereIn('id', array_filter(explode(',', $this->province_ids)))->sortBy('name')->pluck('name')->toArray() : [];
+        $stations = !empty($this->station_ids) ? $this->extraInfo['stations']->whereIn('id', array_filter(explode(',', $this->station_ids)))->sortBy('name')->pluck('name')->toArray() : [];
 
         return [
             'id' => $this->id,
-            'department' => $department->name ?? '',
+            'department' => $department['name'] ?? '',
             'positions' => $positions,
             'work_types' => $workTypes,
             'provinces' => $provinceIds,
