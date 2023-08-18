@@ -9,6 +9,9 @@ use App\Support\GraphqlQueries\DepartmentAndLocationQueries;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use Module\Deposit\Export\DepositConfigExport;
+use Module\Deposit\Http\Resources\DepositConfigExportResource;
 use Module\Deposit\Http\Resources\DepositConfigResource;
 use Module\Deposit\Models\DepositConfig;
 use Module\Deposit\Repositories\DepositConfigRepository;
@@ -449,5 +452,37 @@ class DepositConfigService
         ]);
 
         return ['success' => true, 'data' => []];
+    }
+
+    public function exportConfig()
+    {
+        $export           = new DepositConfigExport();
+
+        return Excel::download($export, 'config_cọc.xlsx');
+    }
+
+    public function convertDataConfig()
+    {
+        $configs = $this->depositConfigRepository->getAll();
+        $hrmService = resolve(HrmService::class);
+        $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries())['data'];
+        $department =  collect($res['DepartmentListing']['data']);
+        $positions =  collect($res['PositionListing']['data']);
+        $workTypes =  collect($res['WorkTypeListing']['data']);
+        $provinces =  collect($res['ProvinceListing']['data']);
+        $stations =  collect($res['StationListing']['data']);
+        $result = [];
+        foreach ($configs as $config)
+        {
+            $result[] = DepositConfigExportResource::make($config, [
+                'departments' => $department,
+                'positions' => $positions,
+                'workTypes' => $workTypes,
+                'provinces' => $provinces,
+                'stations' => $stations,
+            ])->resolve();
+        }
+
+        return collect($result);
     }
 }

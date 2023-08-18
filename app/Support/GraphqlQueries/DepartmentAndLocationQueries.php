@@ -66,4 +66,60 @@ class DepartmentAndLocationQueries
           },
         }";
     }
+
+    public static function queryDepartmentAndLocationInfoQueries($args = [])
+    {
+        $page      = !empty($args['page']) ? $args['page'] : 1;
+        $limit     = !empty($args['limit']) ? $args['limit'] : 1000;
+
+        return "
+        {
+          DepartmentListing(
+            limit: $limit
+            page: $page
+          ){
+            data {
+              id
+              name
+            }
+          },
+          PositionListing(
+            limit: $limit
+            page: $page
+          ){
+            data {
+              id
+              position_name
+            }
+          },
+          WorkTypeListing(
+            limit: $limit
+            page: $page
+          ){
+            data {
+              id
+              work_type
+              work_type_description
+            }
+          },
+          ProvinceListing(
+            limit: $limit
+            page: $page
+          ){
+            data {
+              id
+              name
+            }
+          },
+          StationListing(
+            limit: $limit
+            page: $page
+          ){
+            data {
+              id
+              name
+            }
+          },
+        }";
+    }
 }

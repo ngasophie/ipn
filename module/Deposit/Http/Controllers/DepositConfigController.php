@@ -333,4 +333,37 @@ class DepositConfigController extends Controller
             return response_error(AppErrorCodes::CODE_1000);
         }
     }
+
+    /**
+     * @OA\Get(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit-config/export-config",
+     *     tags={"DepositConfig"},
+     *     summary="API xuất danh sách config cọc",
+     *     @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *      ),
+     * )
+     */
+    public function exportConfig(Request $request)
+    {
+        Auth::user()->canPer('deposit-config.export');
+        try {
+            $result = $this->depositConfigService->exportConfig();
+            if (is_array($result) && !empty($result['error'])) {
+                return response_error($result['errorCode']);
+            }
+
+            return $result;
+
+            return response_success([]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
 }
