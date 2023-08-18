@@ -309,8 +309,8 @@ class DepositConfigService
             'position_ids' => implode(',', $dataUpdate['position_ids']),
             'work_type_ids' => implode(',', $dataUpdate['work_type_ids']),
             'region' => $dataUpdate['region'],
-            'province_ids' => !empty($dataUpdate['province_ids']) ? implode(',', $dataUpdate['province_ids']) : null,
-            'station_ids' => !empty($dataUpdate['station_ids']) ? implode(',', $dataUpdate['station_ids']) : null,
+            'province_ids' => !empty($dataUpdate['province_ids']) ? implode(',', $dataUpdate['province_ids']) : -1,
+            'station_ids' => !empty($dataUpdate['station_ids']) ? implode(',', $dataUpdate['station_ids']) : -1,
         ]))['data'];
         // Check department exist
         $department =  $res['Department']['id'];
@@ -408,6 +408,8 @@ class DepositConfigService
             $this->deleteDataConfig($data['id'], $oldPosition, $oldWt, $depositConfig->region, $oldProvince, $oldStation);
             $this->insertDataConfig($data['id'], $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $data['region'], $data['province_ids'] ?? [], $validate['data']['station_ids'] ?? []);
 
+            DB::commit();
+
             AdminLogHelper::insertLog([
                 'file_info'     => self::class . ':' . __LINE__,
                 'fromable_type' => DepositConfig::class,
@@ -418,7 +420,6 @@ class DepositConfigService
                 'data_before'   => json_encode($depositConfig->toArray()),
                 'data_after'    => json_encode($data)
             ]);
-            DB::commit();
 
             return ['success' => true, 'data' => []];
         } catch (\Exception $e) {
