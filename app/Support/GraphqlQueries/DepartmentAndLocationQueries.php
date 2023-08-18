@@ -90,6 +90,8 @@ class DepartmentAndLocationQueries
             data {
               id
               position_name
+              department_id
+              group_type
             }
           },
           WorkTypeListing(
@@ -100,6 +102,7 @@ class DepartmentAndLocationQueries
               id
               work_type
               work_type_description
+              group_type
             }
           },
           ProvinceListing(
@@ -118,6 +121,10 @@ class DepartmentAndLocationQueries
             data {
               id
               name
+              province_id
+              province {
+                id
+              }
             }
           },
         }";

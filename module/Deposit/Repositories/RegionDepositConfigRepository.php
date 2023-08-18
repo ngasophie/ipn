@@ -12,10 +12,9 @@ class RegionDepositConfigRepository extends BaseRepository
         return RegionDepositConfig::class;
     }
 
-    public function deleteByDepositAndRegion($depositId, $regions)
+    public function deleteByDeposit($depositId)
     {
         return $this->_model->where('deposit_config_id', $depositId)
-            ->whereIn('region', $regions)
             ->delete();
     }
 

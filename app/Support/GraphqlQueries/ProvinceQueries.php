@@ -8,12 +8,14 @@ class ProvinceQueries
     {
         $page      = !empty($args['page']) ? $args['page'] : 1;
         $limit     = !empty($args['limit']) ? $args['limit'] : 10;
+        $region     = !empty($args['region']) ? $args['region'] : null;
 
         return "
         {
           ProvinceListing(
             limit: $limit
             page: $page
+            region: \"$region\"
           ){
             data {
               id

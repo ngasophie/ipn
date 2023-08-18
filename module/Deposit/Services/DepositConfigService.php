@@ -6,6 +6,7 @@ use App\Services\HRM\HrmService;
 use App\Support\AdminLogHelper;
 use App\Support\Constants\AppErrorCodes;
 use App\Support\GraphqlQueries\DepartmentAndLocationQueries;
+use App\Support\GraphqlQueries\ProvinceQueries;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,7 @@ use Module\Deposit\Export\DepositConfigExport;
 use Module\Deposit\Http\Resources\DepositConfigExportResource;
 use Module\Deposit\Http\Resources\DepositConfigResource;
 use Module\Deposit\Models\DepositConfig;
+use Module\Deposit\Models\RegionDepositConfig;
 use Module\Deposit\Repositories\DepositConfigRepository;
 use Module\Deposit\Repositories\PositionDepositConfigRepository;
 use Module\Deposit\Repositories\ProvinceDepositConfigRepository;
@@ -69,100 +71,57 @@ class DepositConfigService
         return $this->depositConfigRepository->create($dataUpdate);
     }
 
-    public function migrateDataConfigByPosition($data)
+    public function validateDataMigrate($departmentAndLocation, $dataMigrate)
     {
-        $existConfig = $this->positionDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['position_id']);
-        if ($existConfig) {
-            return $existConfig;
+        $department = collect($departmentAndLocation['DepartmentListing']['data'])->where('id', $dataMigrate['department_id']);
+        $positions = collect($departmentAndLocation['PositionListing']['data'])->whereIn('id', $dataMigrate['position_ids']);
+        $workTypes = collect($departmentAndLocation['WorkTypeListing']['data'])->whereIn('id', $dataMigrate['work_type_ids'])
+        ->whereIn('group_type', $positions->pluck('group_type')->toArray());
+        $provinces = collect($departmentAndLocation['ProvinceListing']['data'][$dataMigrate['region']] ?? [])->whereIn('id', $dataMigrate['province_ids']);
+        $stations = collect($departmentAndLocation['StationListing']['data'])->whereIn('id', $dataMigrate['station_ids']);
+        if (array_diff([$dataMigrate['department_id']], $department->pluck('id')->toArray())
+            || array_diff($dataMigrate['position_ids'], $positions->pluck('id')->toArray())
+            || array_diff($dataMigrate['work_type_ids'], $workTypes->pluck('id')->toArray())
+            || array_diff($dataMigrate['province_ids'], $provinces->pluck('id')->toArray())
+            || array_diff($dataMigrate['station_ids'], $stations->pluck('id')->toArray())
+            || array_diff($stations->pluck('province_id')->toArray(), $dataMigrate['province_ids'])
+        ) {
+            return [
+                'success' => false
+            ];
         }
 
-        return $this->positionDepositConfigRepository->create([
-            'deposit_config_id' => $data['deposit_config_id'],
-            'position_id' => $data['position_id'],
-            'created_by' =>$data['created_by'],
-            'modified_by' => $data['modified_by'],
-            'created' => $data['created'],
-            'modified' => $data['modified'],
-        ]);
-    }
-
-    public function migrateDataConfigByWorkType($data)
-    {
-        $existConfig = $this->workTypeDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['position_config_id'], $data['work_type_id']);
-        if ($existConfig) {
-            return $existConfig;
-        }
-        return $this->workTypeDepositConfigRepository->create([
-            'deposit_config_id' => $data['deposit_config_id'],
-            'position_deposit_config_id' => $data['position_config_id'],
-            'work_type_id' => $data['work_type_id'],
-            'created_by' =>$data['created_by'],
-            'modified_by' => $data['modified_by'],
-            'created' => $data['created'],
-            'modified' => $data['modified'],
-        ]);
-    }
-
-    public function migrateDataConfigByRegion($data)
-    {
-        $existConfig = $this->regionDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['region']);
-        if ($existConfig) {
-            return $existConfig;
-        }
-        return $this->regionDepositConfigRepository->create([
-            'deposit_config_id' => $data['deposit_config_id'],
-            'region' => $data['region'],
-            'created_by' =>$data['created_by'],
-            'modified_by' => $data['modified_by'],
-            'created' => $data['created'],
-            'modified' => $data['modified'],
-        ]);
-    }
-
-    public function migrateDataConfigByProvince($data)
-    {
-        $existConfig = $this->provinceDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['region_config_id'], $data['province_id']);
-        if ($existConfig) {
-            return $existConfig;
-        }
-        return $this->provinceDepositConfigRepository->create([
-            'deposit_config_id' => $data['deposit_config_id'],
-            'region_deposit_config_id' => $data['region_config_id'],
-            'province_id' => $data['province_id'],
-            'created_by' =>$data['created_by'],
-            'modified_by' => $data['modified_by'],
-            'created' => $data['created'],
-            'modified' => $data['modified'],
-        ]);
-    }
-
-    public function migrateDataConfigByStation($data)
-    {
-        $existConfig = $this->stationDepositConfigRepository->getByDepositId($data['deposit_config_id'], $data['province_config_id'], $data['station_id']);
-        if ($existConfig) {
-            return $existConfig;
-        }
-        return $this->stationDepositConfigRepository->create([
-            'deposit_config_id' => $data['deposit_config_id'],
-            'province_deposit_config_id' => $data['province_config_id'],
-            'station_id' => $data['station_id'],
-            'created_by' =>$data['created_by'],
-            'modified_by' => $data['modified_by'],
-            'created' => $data['created'],
-            'modified' => $data['modified'],
-        ]);
+        return [
+            'success' => true,
+            'data' => [
+                'department_id' => $dataMigrate['department_id'],
+                'position_ids' => $positions,
+                'work_type_ids' => $workTypes,
+                'region' => $dataMigrate['region'],
+                'province_ids' => $provinces,
+                'station_ids' => $stations,
+            ]
+        ];
     }
 
     public function migrateData()
     {
         try {
             $response = HrmService::graphQl(DepositConfigQueries::DepositConfigListing(['status' => "enable"]));
+            $configIds = Arr::pluck($response['data']['DepositConfigListing']['data'], 'id');
+            $depositConfigs = $this->depositConfigRepository->getConfigByIds($configIds);
+            $hrmService = resolve(HrmService::class);
+            $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries(['limit' => 20000]))['data'];
+            foreach (RegionDepositConfig::REGION_CODE as $region) {
+                $provinceByRegion = $hrmService->graphQl(ProvinceQueries::queryGetProvinceListing(['region' => $region, 'limit' => 10000]))['data'];
+                $res['ProvinceListing']['data'][$region] = $provinceByRegion['ProvinceListing']['data'];
+            }
             foreach ($response['data']['DepositConfigListing']['data'] as $item) {
                 try {
                     DB::beginTransaction();
                     // Lưu theo department
                     if (!empty($item['department_id'])) {
-                        $validate = $this->validateDataUpdateConfig([
+                        $validate = $this->validateDataMigrate($res, [
                             'department_id' => $item['department_id'],
                             'position_ids' => array_filter(explode(',', $item['position_ids'])),
                             'work_type_ids' => array_filter(explode(',', $item['work_type_id'])),
@@ -171,13 +130,9 @@ class DepositConfigService
                             'station_ids' => array_filter(explode(',', $item['stationId'])),
                         ]);
                         if ($validate['success']) {
-                            $depositConfig = $this->depositConfigRepository->getConfigByIds([$item['id']])->first();
+                            $depositConfig = $depositConfigs->where('id', $item['id'])->first();
                             if ($depositConfig) {
-                                $oldPosition = $depositConfig->position_ids ? explode(',', $depositConfig->position_ids) : [];
-                                $oldWt = $depositConfig->work_type_ids ? explode(',', $depositConfig->work_type_ids) : [];
-                                $oldProvince= $depositConfig->province_ids ? explode(',', $depositConfig->province_ids) : [];
-                                $oldStation = $depositConfig->station_ids ? explode(',', $depositConfig->station_ids) : [];
-                                $this->deleteDataConfig($item['id'], $oldPosition, $oldWt, $depositConfig->region, $oldProvince, $oldStation);
+                                $this->deleteDataConfig($item['id']);
                             } else {
                                 $depositConfig = $this->migrateDataConfigByDepartment($item);
                             }
@@ -238,38 +193,44 @@ class DepositConfigService
             'created' => date(config('config.datetime_format')),
             'modified' => date(config('config.datetime_format')),
         ];
+        $workTypeDataInsert = [];
         foreach ($positionInsert as $item) {
-            $res = $this->migrateDataConfigByPosition([...$initData,
+            $res = $this->positionDepositConfigRepository->create([...$initData,
                 'position_id' => $item['id'],
             ]);
             foreach ($workTypeInsert as $wt) {
                 if ($item['group_type'] == $wt['group_type']) {
-                    $this->migrateDataConfigByWorkType([...$initData,
-                        'position_config_id' => $res->id,
+                    $workTypeDataInsert[] = [...$initData,
+                        'position_deposit_config_id' => $res->id,
                         'work_type_id' => $wt['id'],
-                    ]);
+                    ];
                 }
             }
         }
+        $this->workTypeDepositConfigRepository->insert($workTypeDataInsert);
 
         if (!empty($regionInsert)) {
-            $region = $this->migrateDataConfigByRegion([...$initData,
+            $region = $this->regionDepositConfigRepository->create([...$initData,
                 'region' => $regionInsert,
             ]);
         }
+        $provinceConfig = collect([]);
 
         foreach ($provinceInsert as $item) {
-            $this->migrateDataConfigByProvince([...$initData,
+            $provinceConfig = $provinceConfig->merge($this->provinceDepositConfigRepository->create([...$initData,
                 'province_id' => $item,
-                'region_config_id' => !empty($region) ? $region->id : null,
-            ]);
+                'region_deposit_config_id' => !empty($region) ? $region->id : null,
+            ]));
         }
+        $stationDataInsert = [];
         foreach ($stationInsert as $item) {
-            $this->migrateDataConfigByStation([...$initData,
-                'province_config_id' => $item['province']['id'],
+            $province = $provinceConfig->where('province_id', $item['province']['id'])->first();
+            $stationDataInsert[] = [...$initData,
+                'province_deposit_config_id' => $province->id ?? null,
                 'station_id' => $item['id'],
-            ]);
+            ];
         }
+        $this->stationDepositConfigRepository->insert($stationDataInsert);
         AdminLogHelper::insertLog([
             'file_info'     => self::class . ':' . __LINE__,
             'fromable_type' => DepositConfig::class,
@@ -288,17 +249,17 @@ class DepositConfigService
         ]);
     }
 
-    public function deleteDataConfig($depositId, $positionDelete, $workTypeDelete, $regionDelete, $provinceDelete, $stationDelete)
+    public function deleteDataConfig($depositId)
     {
-        $this->positionDepositConfigRepository->deleteByDepositAndPositions($depositId, $positionDelete);
+        $this->positionDepositConfigRepository->deleteByDeposit($depositId);
 
-        $this->workTypeDepositConfigRepository->deleteByDepositAndWt($depositId, $workTypeDelete);
+        $this->workTypeDepositConfigRepository->deleteByDeposit($depositId);
 
-        $this->regionDepositConfigRepository->deleteByDepositAndRegion($depositId, [$regionDelete]);
+        $this->regionDepositConfigRepository->deleteByDeposit($depositId);
 
-        $this->provinceDepositConfigRepository->deleteByDepositAndProvince($depositId, $provinceDelete);
+        $this->provinceDepositConfigRepository->deleteByDeposit($depositId);
 
-        $this->stationDepositConfigRepository->deleteByDepositAndStation($depositId, $stationDelete);
+        $this->stationDepositConfigRepository->deleteByDeposit($depositId);
     }
 
     public function validateDataUpdateConfig($dataUpdate)
@@ -401,11 +362,7 @@ class DepositConfigService
                 'payment_money' => $data['payment_money'],
                 'receivable_at_work' => $data['receivable_at_work'],
             ]);
-            $oldPosition = $depositConfig->position_ids ? explode(',', $depositConfig->position_ids) : [];
-            $oldWt = $depositConfig->work_type_ids ? explode(',', $depositConfig->work_type_ids) : [];
-            $oldProvince= $depositConfig->province_ids ? explode(',', $depositConfig->province_ids) : [];
-            $oldStation = $depositConfig->station_ids ? explode(',', $depositConfig->station_ids) : [];
-            $this->deleteDataConfig($data['id'], $oldPosition, $oldWt, $depositConfig->region, $oldProvince, $oldStation);
+            $this->deleteDataConfig($data['id']);
             $this->insertDataConfig($data['id'], $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $data['region'], $data['province_ids'] ?? [], $validate['data']['station_ids'] ?? []);
 
             DB::commit();
