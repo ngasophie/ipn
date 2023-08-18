@@ -214,21 +214,27 @@ class DepositConfigService
                 'region' => $regionInsert,
             ]);
         }
-        $provinceConfig = collect([]);
-
+        $stationDataInsert = [];
         foreach ($provinceInsert as $item) {
-            $provinceConfig = $provinceConfig->merge($this->provinceDepositConfigRepository->create([...$initData,
+            $provinceConfig = $this->provinceDepositConfigRepository->create([...$initData,
                 'province_id' => $item,
                 'region_deposit_config_id' => !empty($region) ? $region->id : null,
-            ]));
+            ]);
+            foreach ($stationInsert as $station) {
+                if ($station['province']['id'] == $item) {
+                    $stationDataInsert[] = [...$initData,
+                        'province_deposit_config_id' => $provinceConfig->id,
+                        'station_id' => $station['id'],
+                    ];
+                }
+            }
         }
-        $stationDataInsert = [];
-        foreach ($stationInsert as $item) {
-            $province = $provinceConfig->where('province_id', $item['province']['id'])->first();
-            $stationDataInsert[] = [...$initData,
-                'province_deposit_config_id' => $province->id ?? null,
-                'station_id' => $item['id'],
-            ];
+        if (empty($provinceInsert)) {
+            foreach ($stationInsert as $item) {
+                $stationDataInsert[] = [...$initData,
+                    'station_id' => $item['id'],
+                ];
+            }
         }
         $this->stationDepositConfigRepository->insert($stationDataInsert);
         AdminLogHelper::insertLog([
