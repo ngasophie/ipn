@@ -387,31 +387,49 @@ class DepositConfigService
     public function convertDataConfig()
     {
         $configs = $this->depositConfigRepository->getAll();
-        $hrmService = resolve(HrmService::class);
         $result = [];
-        $queries = [];
-        foreach ($configs as $config)
+        // Gộp department, position, worktype, province, station để chỉ call 1 api
+        $departments = $configs->pluck('department_id')->toArray();
+        $positions = $configs->pluck('position_ids')->toArray();
+        $workTypes = $configs->pluck('work_type_ids')->toArray();
+        $provinces = $configs->pluck('province_ids')->toArray();
+        $stations = $configs->pluck('station_ids')->toArray();
+        $positionQueries = [];
+        foreach ($positions as $position)
         {
-            $queries[$config->id] = DepartmentAndLocationQueries::queryDepartmentAndLocationQueries([
-                'department_id' => $config->department_id,
-                'position_ids' => $config->position_ids,
-                'work_type_ids' => $config->work_type_ids,
-                'region' =>$config->region,
-                'province_ids' => !empty($config->province_ids) ? $config->province_ids : -1,
-                'station_ids' => !empty($config->station_ids) ? $config->station_ids : -1,
-            ]);
-
-
+            $positionQueries = [...$positionQueries, ...array_filter(explode(',', $position))];
         }
-        $res = $hrmService->getDepartmentAndLocation($queries);
+        $workTypeQueries = [];
+        foreach ($workTypes as $workType)
+        {
+            $workTypeQueries = [...$workTypeQueries, ...array_filter(explode(',', $workType))];
+        }
+        $provinceQueries = [];
+        foreach ($provinces as $province)
+        {
+            $provinceQueries = [...$provinceQueries, ...array_filter(explode(',', $province))];
+        }
+        $stationsQueries = [];
+        foreach ($stations as $station)
+        {
+            $stationsQueries = [...$stationsQueries, ...array_filter(explode(',', $station))];
+        }
+        $response = HrmService::graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries([
+            'department_ids' => implode(',', array_unique($departments)),
+            'position_ids' => implode(',',array_unique($positionQueries)),
+            'work_type_ids' => implode(',',array_unique($workTypeQueries)),
+            'province_ids' => implode(',', array_unique($provinceQueries)),
+            'station_ids' => implode(',', array_unique($stationsQueries)),
+            'limit' => count($stationsQueries)
+        ]))['data'];
 
         foreach ($configs as $config) {
             $result[] = DepositConfigExportResource::make($config, [
-                'departments' => $res[$config->id]['Department'],
-                'positions' => collect($res[$config->id]['PositionListing']['data']),
-                'workTypes' => collect($res[$config->id]['WorkTypeListing']['data']),
-                'provinces' => collect($res[$config->id]['ProvinceListing']['data']),
-                'stations' => collect($res[$config->id]['StationListing']['data']),
+                'departments' => collect($response['DepartmentListing']['data']),
+                'positions' => collect($response['PositionListing']['data']),
+                'workTypes' => collect($response['WorkTypeListing']['data']),
+                'provinces' => collect($response['ProvinceListing']['data']),
+                'stations' => collect($response['StationListing']['data']),
             ])->resolve();
         }
 
