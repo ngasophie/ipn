@@ -359,7 +359,6 @@ class DepositConfigController extends Controller
 
             return $result;
 
-            return response_success([]);
         } catch (\Throwable $e) {
             report($e);
 

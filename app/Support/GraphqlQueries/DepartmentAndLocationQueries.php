@@ -19,6 +19,7 @@ class DepartmentAndLocationQueries
         {
           Department(id: $departmentId){
             id
+            name
           },
           PositionListing(
             limit: $limit
@@ -28,6 +29,7 @@ class DepartmentAndLocationQueries
           ){
             data {
               id
+              position_name
               group_type
             }
           },
@@ -35,68 +37,6 @@ class DepartmentAndLocationQueries
             limit: $limit
             page: $page
             ids: \"$workTypeIds\"
-          ){
-            data {
-              id
-              group_type
-            }
-          },
-          ProvinceListing(
-            limit: $limit
-            page: $page
-            region: \"$region\"
-            ids: \"$provinceIds\"
-          ){
-            data {
-              id
-            }
-          },
-          StationListing(
-            limit: $limit
-            page: $page
-            ids: \"$stationIds\"
-            province_ids: \"$provinceIds\"
-          ){
-            data {
-              id
-              province {
-                id
-              }
-            }
-          },
-        }";
-    }
-
-    public static function queryDepartmentAndLocationInfoQueries($args = [])
-    {
-        $page      = !empty($args['page']) ? $args['page'] : 1;
-        $limit     = !empty($args['limit']) ? $args['limit'] : 1000;
-
-        return "
-        {
-          DepartmentListing(
-            limit: $limit
-            page: $page
-          ){
-            data {
-              id
-              name
-            }
-          },
-          PositionListing(
-            limit: $limit
-            page: $page
-          ){
-            data {
-              id
-              position_name
-              department_id
-              group_type
-            }
-          },
-          WorkTypeListing(
-            limit: $limit
-            page: $page
           ){
             data {
               id
@@ -108,6 +48,8 @@ class DepartmentAndLocationQueries
           ProvinceListing(
             limit: $limit
             page: $page
+            region: \"$region\"
+            ids: \"$provinceIds\"
           ){
             data {
               id
@@ -117,11 +59,12 @@ class DepartmentAndLocationQueries
           StationListing(
             limit: $limit
             page: $page
+            ids: \"$stationIds\"
+            province_ids: \"$provinceIds\"
           ){
             data {
               id
               name
-              province_id
               province {
                 id
               }

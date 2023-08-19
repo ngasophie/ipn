@@ -29,19 +29,18 @@ class DepositConfigExportResource extends ResourceCollection
 
     public function toArray(Request $request): array
     {
-        $department = $this->extraInfo['departments']->where('id', $this->department_id)->first();
-        $positions = !empty($this->position_ids) ? $this->extraInfo['positions']->whereIn('id', array_filter(explode(',', $this->position_ids)))->sortBy('position_name')->pluck('position_name')->toArray() : [];
-        $workTypes = !empty($this->work_type_ids) ? $this->extraInfo['workTypes']->whereIn('id', array_filter(explode(',', $this->work_type_ids)))->sortBy('work_type_description')->pluck('work_type_description')->toArray() : [];
-        $provinceIds = !empty($this->province_ids) ? $this->extraInfo['provinces']->whereIn('id', array_filter(explode(',', $this->province_ids)))->sortBy('name')->pluck('name')->toArray() : [];
-        $stations = !empty($this->station_ids) ? $this->extraInfo['stations']->whereIn('id', array_filter(explode(',', $this->station_ids)))->sortBy('name')->pluck('name')->toArray() : [];
+        $positions = $this->extraInfo['positions']->sortBy('position_name')->pluck('position_name')->toArray();
+        $workTypes = $this->extraInfo['workTypes']->sortBy('work_type_description')->pluck('work_type_description')->toArray();
+        $provinceIds = $this->extraInfo['provinces']->sortBy('name')->pluck('name')->toArray();
+        $stations = $this->extraInfo['stations']->sortBy('name')->pluck('name')->toArray();
 
         return [
             'id' => $this->id,
-            'department' => $department['name'] ?? '',
-            'positions' => $positions,
-            'work_types' => $workTypes,
-            'provinces' => $provinceIds,
-            'stations' => $stations,
+            'department' => $this->extraInfo['departments']['name'] ?? '',
+            'positions' => implode(',', $positions),
+            'work_types' => implode(',', $workTypes),
+            'provinces' => implode(',', $provinceIds),
+            'stations' => implode(',', $stations),
             'region' => RegionDepositConfig::REGION_NAME[$this->region] ?? '',
             'payment_money' => $this->payment_money,
             'receivable_at_work' => $this->receivable_at_work,
