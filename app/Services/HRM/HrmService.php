@@ -5,6 +5,7 @@ namespace App\Services\HRM;
 use App\Services\ExternalServices\ExternalService;
 use App\Services\GhtkIdAuth\GhtkIdAuthService;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Pool;
 
 class HrmService extends ExternalService implements \App\Contracts\HrmService
 {
@@ -263,6 +264,45 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             self::saveErrorLogIfFailed($response);
 
             return $response->json();
+        } catch (\Throwable $e) {
+            return static::handleException($e);
+        }
+    }
+
+    public function makeMultiGraphqlRequest($url, $queries, $pool)
+    {
+        $request = [];
+        foreach ($queries as $key => $query)
+        {
+            $request[] = $pool->as($key)->post($url, [
+                'query' => $query
+            ]);
+        }
+
+        return $request;
+    }
+
+    public function getDepartmentAndLocation($queries)
+    {
+        $host     = config('services.hrm-api.domain');
+        $endpoint = '/graphql';
+        $url      = $host . $endpoint;
+        try {
+            foreach ($queries as $query) {
+                $data[]    = [
+                    'query' => $query,
+                ];
+            }
+            $responses = Http::withToken(GhtkIdAuthService::authenticateErp('erp_graphql'))->pool(fn (Pool $pool) => [
+                $this->makeMultiGraphqlRequest($url, $queries, $pool)
+            ]);
+
+            $data = [];
+            foreach ($responses as $key => $response) {
+                $data[$key] = $response->json()['data'];
+            }
+
+            return $data;
         } catch (\Throwable $e) {
             return static::handleException($e);
         }

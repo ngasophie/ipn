@@ -6,7 +6,6 @@ use App\Services\HRM\HrmService;
 use App\Support\AdminLogHelper;
 use App\Support\Constants\AppErrorCodes;
 use App\Support\GraphqlQueries\DepartmentAndLocationQueries;
-use App\Support\GraphqlQueries\ProvinceQueries;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,6 @@ use Module\Deposit\Export\DepositConfigExport;
 use Module\Deposit\Http\Resources\DepositConfigExportResource;
 use Module\Deposit\Http\Resources\DepositConfigResource;
 use Module\Deposit\Models\DepositConfig;
-use Module\Deposit\Models\RegionDepositConfig;
 use Module\Deposit\Repositories\DepositConfigRepository;
 use Module\Deposit\Repositories\PositionDepositConfigRepository;
 use Module\Deposit\Repositories\ProvinceDepositConfigRepository;
@@ -71,57 +69,18 @@ class DepositConfigService
         return $this->depositConfigRepository->create($dataUpdate);
     }
 
-    public function validateDataMigrate($departmentAndLocation, $dataMigrate)
-    {
-        $department = collect($departmentAndLocation['DepartmentListing']['data'])->where('id', $dataMigrate['department_id']);
-        $positions = collect($departmentAndLocation['PositionListing']['data'])->whereIn('id', $dataMigrate['position_ids']);
-        $workTypes = collect($departmentAndLocation['WorkTypeListing']['data'])->whereIn('id', $dataMigrate['work_type_ids'])
-        ->whereIn('group_type', $positions->pluck('group_type')->toArray());
-        $provinces = collect($departmentAndLocation['ProvinceListing']['data'][$dataMigrate['region']] ?? [])->whereIn('id', $dataMigrate['province_ids']);
-        $stations = collect($departmentAndLocation['StationListing']['data'])->whereIn('id', $dataMigrate['station_ids']);
-        if (array_diff([$dataMigrate['department_id']], $department->pluck('id')->toArray())
-            || array_diff($dataMigrate['position_ids'], $positions->pluck('id')->toArray())
-            || array_diff($dataMigrate['work_type_ids'], $workTypes->pluck('id')->toArray())
-            || array_diff($dataMigrate['province_ids'], $provinces->pluck('id')->toArray())
-            || array_diff($dataMigrate['station_ids'], $stations->pluck('id')->toArray())
-            || array_diff($stations->pluck('province_id')->toArray(), $dataMigrate['province_ids'])
-        ) {
-            return [
-                'success' => false
-            ];
-        }
-
-        return [
-            'success' => true,
-            'data' => [
-                'department_id' => $dataMigrate['department_id'],
-                'position_ids' => $positions,
-                'work_type_ids' => $workTypes,
-                'region' => $dataMigrate['region'],
-                'province_ids' => $provinces,
-                'station_ids' => $stations,
-            ]
-        ];
-    }
-
     public function migrateData()
     {
         try {
             $response = HrmService::graphQl(DepositConfigQueries::DepositConfigListing(['status' => "enable"]));
             $configIds = Arr::pluck($response['data']['DepositConfigListing']['data'], 'id');
             $depositConfigs = $this->depositConfigRepository->getConfigByIds($configIds);
-            $hrmService = resolve(HrmService::class);
-            $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries(['limit' => 20000]))['data'];
-            foreach (RegionDepositConfig::REGION_CODE as $region) {
-                $provinceByRegion = $hrmService->graphQl(ProvinceQueries::queryGetProvinceListing(['region' => $region, 'limit' => 10000]))['data'];
-                $res['ProvinceListing']['data'][$region] = $provinceByRegion['ProvinceListing']['data'];
-            }
             foreach ($response['data']['DepositConfigListing']['data'] as $item) {
                 try {
                     DB::beginTransaction();
                     // Lưu theo department
                     if (!empty($item['department_id'])) {
-                        $validate = $this->validateDataMigrate($res, [
+                        $validate = $this->validateDataUpdateConfig([
                             'department_id' => $item['department_id'],
                             'position_ids' => array_filter(explode(',', $item['position_ids'])),
                             'work_type_ids' => array_filter(explode(',', $item['work_type_id'])),
@@ -429,21 +388,30 @@ class DepositConfigService
     {
         $configs = $this->depositConfigRepository->getAll();
         $hrmService = resolve(HrmService::class);
-        $res = $hrmService->graphQl(DepartmentAndLocationQueries::queryDepartmentAndLocationInfoQueries(['limit' => 20000]))['data'];
-        $department =  collect($res['DepartmentListing']['data']);
-        $positions =  collect($res['PositionListing']['data']);
-        $workTypes =  collect($res['WorkTypeListing']['data']);
-        $provinces =  collect($res['ProvinceListing']['data']);
-        $stations =  collect($res['StationListing']['data']);
         $result = [];
+        $queries = [];
         foreach ($configs as $config)
         {
+            $queries[$config->id] = DepartmentAndLocationQueries::queryDepartmentAndLocationQueries([
+                'department_id' => $config->department_id,
+                'position_ids' => $config->position_ids,
+                'work_type_ids' => $config->work_type_ids,
+                'region' =>$config->region,
+                'province_ids' => !empty($config->province_ids) ? $config->province_ids : -1,
+                'station_ids' => !empty($config->station_ids) ? $config->station_ids : -1,
+            ]);
+
+
+        }
+        $res = $hrmService->getDepartmentAndLocation($queries);
+
+        foreach ($configs as $config) {
             $result[] = DepositConfigExportResource::make($config, [
-                'departments' => $department,
-                'positions' => $positions,
-                'workTypes' => $workTypes,
-                'provinces' => $provinces,
-                'stations' => $stations,
+                'departments' => $res[$config->id]['Department'],
+                'positions' => collect($res[$config->id]['PositionListing']['data']),
+                'workTypes' => collect($res[$config->id]['WorkTypeListing']['data']),
+                'provinces' => collect($res[$config->id]['ProvinceListing']['data']),
+                'stations' => collect($res[$config->id]['StationListing']['data']),
             ])->resolve();
         }
 
