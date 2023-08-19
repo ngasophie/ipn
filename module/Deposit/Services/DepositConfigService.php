@@ -235,7 +235,7 @@ class DepositConfigService
             'position_ids' => implode(',', $dataUpdate['position_ids']),
             'work_type_ids' => implode(',', $dataUpdate['work_type_ids']),
             'region' => $dataUpdate['region'],
-            'province_ids' => !empty($dataUpdate['province_ids']) ? implode(',', $dataUpdate['province_ids']) : -1,
+            'province_ids' => !empty($dataUpdate['province_ids']) ? implode(',', $dataUpdate['province_ids']) : null,
             'station_ids' => !empty($dataUpdate['station_ids']) ? implode(',', $dataUpdate['station_ids']) : -1,
         ]))['data'];
         // Check department exist
