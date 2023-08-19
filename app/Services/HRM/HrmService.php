@@ -5,7 +5,6 @@ namespace App\Services\HRM;
 use App\Services\ExternalServices\ExternalService;
 use App\Services\GhtkIdAuth\GhtkIdAuthService;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\Pool;
 
 class HrmService extends ExternalService implements \App\Contracts\HrmService
 {
