@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class DepositConfig extends Model
 {
     protected $fillable = [
+        'id',
         'department_id',
         'payment_money',
         'receivable_at_work',
@@ -21,6 +22,8 @@ class DepositConfig extends Model
 
     public const PAGE = 1;
     public const LIMIT = 10;
+
+    public const DELETED = 1;
 
     /**
      * The name of the "created at" column.

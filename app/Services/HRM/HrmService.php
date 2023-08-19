@@ -5,11 +5,14 @@ namespace App\Services\HRM;
 use App\Services\ExternalServices\ExternalService;
 use App\Services\GhtkIdAuth\GhtkIdAuthService;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Pool;
 
 class HrmService extends ExternalService implements \App\Contracts\HrmService
 {
     public static int $RETRY_LIMIT   = 2;
     public static int $TIMEOUT_LIMIT = 30; // seconds
+
+    public const HRM_API = [];
 
     public function getListDocument()
     {
@@ -212,6 +215,27 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
         }
     }
 
+    public function interactWithHrm($api, $params)
+    {
+        try {
+            $host     = config('services.hrm-api.domain');
+            $url      = $host . $api['end_point'];
+            $request = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']));
+            $response = match ($api['method']) {
+                'GET' => $request->get($url, $params),
+                'POST' => $request->post($url, $params),
+                'PUT' => $request->put($url, $params),
+                'DELETE' => $request->delete($url, $params)
+            };
+
+            self::saveErrorLogIfFailed($response);
+
+            return $response->json();
+        } catch (\Throwable $e) {
+            return static::handleException($e);
+        }
+    }
+
     public function createDepositHistory($data)
     {
         try {
@@ -240,6 +264,45 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             self::saveErrorLogIfFailed($response);
 
             return $response->json();
+        } catch (\Throwable $e) {
+            return static::handleException($e);
+        }
+    }
+
+    public function makeMultiGraphqlRequest($url, $queries, $pool)
+    {
+        $request = [];
+        foreach ($queries as $key => $query)
+        {
+            $request[] = $pool->as($key)->post($url, [
+                'query' => $query
+            ]);
+        }
+
+        return $request;
+    }
+
+    public function getDepartmentAndLocation($queries)
+    {
+        $host     = config('services.hrm-api.domain');
+        $endpoint = '/graphql';
+        $url      = $host . $endpoint;
+        try {
+            foreach ($queries as $query) {
+                $data[]    = [
+                    'query' => $query,
+                ];
+            }
+            $responses = Http::withToken(GhtkIdAuthService::authenticateErp('erp_graphql'))->pool(fn (Pool $pool) => [
+                $this->makeMultiGraphqlRequest($url, $queries, $pool)
+            ]);
+
+            $data = [];
+            foreach ($responses as $key => $response) {
+                $data[$key] = $response->json()['data'];
+            }
+
+            return $data;
         } catch (\Throwable $e) {
             return static::handleException($e);
         }
