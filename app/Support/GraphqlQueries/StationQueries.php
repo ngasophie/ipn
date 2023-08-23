@@ -16,8 +16,12 @@ class StationQueries
             page: $page
           ){
             data {
-              name
-              address
+              id
+              name,
+              province {
+                id,
+                name
+              }
             }
             total
             current_page
@@ -34,8 +38,12 @@ class StationQueries
           Station(
             id: $id
           ){
-            name
-            address
+              id
+              name,
+              province {
+                id,
+                name
+              }
           }
         }";
     }

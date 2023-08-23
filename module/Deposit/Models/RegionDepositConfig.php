@@ -14,6 +14,28 @@ class RegionDepositConfig extends Model
     ];
     protected $table = 'region_deposit_configs';
 
+    public const REGION_MB  = 'MB';
+    public const REGION_MT  = 'MT';
+    public const REGION_MN  = 'MN';
+    public const REGION_HN  = 'HN';
+    public const REGION_HCM = 'HCM';
+
+    public const REGION_CODE = [
+        self::REGION_HN,
+        self::REGION_HCM,
+        self::REGION_MB,
+        self::REGION_MT,
+        self::REGION_MN,
+    ];
+
+    public const REGION_NAME = [
+        self::REGION_HN  => 'Hà Nội',
+        self::REGION_HCM => 'Hồ Chí Minh',
+        self::REGION_MB  => 'Miền Bắc',
+        self::REGION_MT  => 'Miền Trung',
+        self::REGION_MN  => 'Miền Nam',
+    ];
+
     /**
      * The name of the "created at" column.
      *
