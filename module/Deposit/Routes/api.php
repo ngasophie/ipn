@@ -33,6 +33,7 @@ Route::group([
     Route::post('/update-config', 'updateConfig');
     Route::delete('/delete-config', 'deleteConfig');
     Route::get('/export-config', 'exportConfig');
+    Route::get('/create-config', 'createConfig');
 });
 
 Route::group([

@@ -16,6 +16,18 @@ class DepositConfigRepository extends BaseRepository
     public function getConfigByCondition($conditions)
     {
         $query = $this->_model->where('deposit_configs.is_deleted', 0);
+        if (!empty($conditions['payment_money'])) {
+            $query = $query->where('payment_money', $conditions['payment_money']);
+        }
+        if (!empty($conditions['receivable_at_work'])) {
+            $query = $query->where('receivable_at_work', $conditions['receivable_at_work']);
+        }
+        if (!empty($conditions['from'])) {
+            $query = $query->where('from', $conditions['from']);
+        }
+        if (!empty($conditions['to'])) {
+            $query = $query->where('to', $conditions['to']);
+        }
         if (!empty($conditions['region'])) {
             $query = $query->join('region_deposit_configs', 'region_deposit_configs.deposit_config_id', 'deposit_configs.id')
                 ->where('region', $conditions['region']);
