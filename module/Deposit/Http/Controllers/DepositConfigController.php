@@ -6,7 +6,7 @@ use App\Support\Constants\AppErrorCodes;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+use Module\Deposit\Http\Requests\CreateDepositConfigRequest;
 use Module\Deposit\Http\Requests\DepositConfigRequest;
 use Module\Deposit\Jobs\MigrateDataConfigJob;
 use Module\Deposit\Services\DepositConfigService;
@@ -320,9 +320,7 @@ class DepositConfigController extends Controller
         $request->validate([
             'id' => 'integer'
         ]);
-        Log::info(1);
         Auth::user()->canPer('deposit-config.delete');
-        Log::info(2);
         try {
             $result = $this->depositConfigService->deleteConfig($request->id);
             if (!empty($result['error'])) {
@@ -362,6 +360,116 @@ class DepositConfigController extends Controller
 
             return $result;
 
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+
+
+    /**
+     * @OA\Post(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit-config/create-config",
+     *     tags={"DepositConfig"},
+     *     summary="Tạo bản ghi config cọc",
+     *
+     *     @OA\RequestBody(
+     *
+     *          @OA\MediaType(
+     *              mediaType="application/json",
+     *
+     *              @OA\Schema(
+     *
+     *                  @OA\Property(
+     *                      property="department_id",
+     *                      type="integer",
+     *                      description="Id bộ phận"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="position_ids",
+     *                      type="array",
+     *                      description="Id vị trí",
+     *                      @OA\Items(type="integer")
+     *                  ),
+     *                  @OA\Property(
+     *                      property="work_type_ids",
+     *                      type="array",
+     *                      description="Id hình thức làm việc",
+     *                      @OA\Items(type="integer")
+     *                  ),
+     *                  @OA\Property(
+     *                      property="from",
+     *                      type="date",
+     *                      description="Từ ngày",
+     *                  ),
+     *                  @OA\Property(
+     *                      property="to",
+     *                      type="date",
+     *                      description="Đến ngày"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="payment_money",
+     *                      type="integer",
+     *                      description="Số tiền phải đóng"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="receivable_at_work",
+     *                      type="integer",
+     *                      description="Số tiền phải đóng lúc nhận việc"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="region",
+     *                      type="string",
+     *                      description="Miền"
+     *                  ),
+     *                  @OA\Property(
+     *                      property="province_ids",
+     *                      type="array",
+     *                      description="Thành phố",
+     *                      @OA\Items(type="integer")
+     *                  ),
+     *                  @OA\Property(
+     *                      property="station_ids",
+     *                      type="array",
+     *                      description="Kho",
+     *                      @OA\Items(type="integer")
+     *                  ),
+     *             )
+     *         ),
+     *         required=true,
+     *     ),
+     *
+     *     @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *      )
+     *     )
+     */
+    public function createConfig(CreateDepositConfigRequest $request)
+    {
+        Auth::user()->canPer('deposit-config.create');
+        try {
+            $result = $this->depositConfigService->createConfig($request->only([
+                'department_id',
+                'position_ids',
+                'work_type_ids',
+                'from',
+                'to',
+                'payment_money',
+                'receivable_at_work',
+                'province_ids',
+                'region',
+                'station_ids'
+            ]));
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode'], $result['message'] ?? '');
+            }
+
+            return $result;
         } catch (\Throwable $e) {
             report($e);
 
