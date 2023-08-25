@@ -2,10 +2,13 @@
 
 namespace Module\Deposit\Http\Controllers;
 
+use App\Services\Http\HttpResponseErrorCode;
 use App\Support\Constants\AppErrorCodes;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Module\Deposit\Http\Requests\CreateDepositConfigRequest;
 use Module\Deposit\Http\Requests\DepositConfigRequest;
 use Module\Deposit\Jobs\MigrateDataConfigJob;
@@ -452,24 +455,29 @@ class DepositConfigController extends Controller
     public function createConfig(CreateDepositConfigRequest $request)
     {
         Auth::user()->canPer('deposit-config.create');
+        $lockKey = 'cache_lock_create_config_deposit_' . Auth::id();
         try {
-            $result = $this->depositConfigService->createConfig($request->only([
-                'department_id',
-                'position_ids',
-                'work_type_ids',
-                'from',
-                'to',
-                'payment_money',
-                'receivable_at_work',
-                'province_ids',
-                'region',
-                'station_ids'
-            ]));
-            if (!empty($result['error'])) {
-                return response_error($result['errorCode'], $result['message'] ?? '');
-            }
+            return Cache::lock($lockKey, config('cache.lock'))->block(config('cache.block'), function () use ($request) {
+                $result = $this->depositConfigService->createConfig($request->only([
+                    'department_id',
+                    'position_ids',
+                    'work_type_ids',
+                    'from',
+                    'to',
+                    'payment_money',
+                    'receivable_at_work',
+                    'province_ids',
+                    'region',
+                    'station_ids'
+                ]));
+                if (!empty($result['error'])) {
+                    return response_error($result['errorCode'], $result['message'] ?? '');
+                }
 
-            return $result;
+                return response_success([]);
+            });
+        } catch (LockTimeoutException $e) {
+            return response_error(AppErrorCodes::CODE_1009);
         } catch (\Throwable $e) {
             report($e);
 

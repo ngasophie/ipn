@@ -314,13 +314,10 @@ class DepositConfigService
                     'errorCode' => AppErrorCodes::CODE_4005
                 ];
             }
-            $existDepositConfig = $this->depositConfigRepository->getConfigByCondition([...$data, 'limit' => 1]);
-            if ($existDepositConfig->isNotEmpty()) {
-                return [
-                    'success' => false,
-                    'error' => true,
-                    'errorCode' => AppErrorCodes::CODE_4011
-                ];
+            $existConfig = $this->checkExistConfig($data);
+            if (!$existConfig['success'])
+            {
+                return $existConfig;
             }
             // Validate department
             $validate = $this->validateDataUpdateConfig($data);
@@ -444,18 +441,52 @@ class DepositConfigService
         return collect($result);
     }
 
+    public function checkExistConfig($data)
+    {
+        if (!empty($data['position_ids'])) {
+            sort($data['position_ids']);
+        }
+        if (!empty($data['work_type_ids'])) {
+            sort($data['work_type_ids']);
+        }
+        if (!empty($data['province_ids'])) {
+            sort($data['province_ids']);
+        }
+        if (!empty($data['station_ids'])) {
+            sort($data['station_ids']);
+        }
+        $depositConfig = $this->depositConfigRepository->checkExistConfig([
+            'department_id' => $data['department_id'],
+            'position_ids' => !empty($data['position_ids']) ? implode(',', $data['position_ids']) : null,
+            'work_type_ids' => !empty($data['work_type_ids']) ? implode(',', $data['work_type_ids']) : null,
+            'from' => $data['from'],
+            'to' => $data['to'],
+            'payment_money' => $data['payment_money'],
+            'receivable_at_work' => $data['receivable_at_work'],
+            'province_ids' => !empty($data['province_ids']) ? implode(',', $data['province_ids']) : null,
+            'region' => $data['region'],
+            'station_ids' => !empty($data['station_ids']) ? implode(',', $data['station_ids']) : null,
+        ]);
+        if ($depositConfig) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4011
+            ];
+        }
+
+        return ['success' => true];
+    }
+
     public function createConfig($data)
     {
         try {
             DB::beginTransaction();
 
-            $depositConfig = $this->depositConfigRepository->getConfigByCondition([...$data, 'limit' => 1]);
-            if ($depositConfig->isNotEmpty()) {
-                return [
-                    'success' => false,
-                    'error' => true,
-                    'errorCode' => AppErrorCodes::CODE_4011
-                ];
+            $existConfig = $this->checkExistConfig($data);
+            if (!$existConfig['success'])
+            {
+                return $existConfig;
             }
             // Validate department
             $validate = $this->validateDataUpdateConfig($data);
