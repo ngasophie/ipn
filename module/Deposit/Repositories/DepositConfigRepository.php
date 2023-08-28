@@ -81,10 +81,11 @@ class DepositConfigRepository extends BaseRepository
     {
         $query = $this->queryGetConfig()
             ->where('department_id', $conditions['department_id'])
-            ->where('payment_money', $conditions['payment_money'])
-            ->where('receivable_at_work', $conditions['receivable_at_work'])
             ->where('from', $conditions['from'])
             ->where('to', $conditions['to']);
+        if (!empty($conditions['id'])) {
+            $query= $query->where('deposit_configs.id', '<>', $conditions['id']);
+        }
         if (empty($conditions['region'])) {
             $query= $query->whereNull('region');
         } else {
