@@ -314,7 +314,7 @@ class DepositConfigService
                     'errorCode' => AppErrorCodes::CODE_4005
                 ];
             }
-            $existConfig = $this->checkExistConfig($data);
+            $existConfig = $this->checkExistConfig($data, $depositConfig->id);
             if (!$existConfig['success'])
             {
                 return $existConfig;
@@ -441,7 +441,7 @@ class DepositConfigService
         return collect($result);
     }
 
-    public function checkExistConfig($data)
+    public function checkExistConfig($data, $idUpdate = null)
     {
         if (!empty($data['position_ids'])) {
             sort($data['position_ids']);
@@ -456,6 +456,7 @@ class DepositConfigService
             sort($data['station_ids']);
         }
         $depositConfig = $this->depositConfigRepository->checkExistConfig([
+            'id' => !empty($idUpdate) ? $idUpdate : null,
             'department_id' => $data['department_id'],
             'position_ids' => !empty($data['position_ids']) ? implode(',', $data['position_ids']) : null,
             'work_type_ids' => !empty($data['work_type_ids']) ? implode(',', $data['work_type_ids']) : null,
