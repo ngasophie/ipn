@@ -461,8 +461,6 @@ class DepositConfigService
             'work_type_ids' => !empty($data['work_type_ids']) ? implode(',', $data['work_type_ids']) : null,
             'from' => $data['from'],
             'to' => !empty($data['to']) ? $data['to'] : null,
-            'payment_money' => $data['payment_money'],
-            'receivable_at_work' => $data['receivable_at_work'],
             'province_ids' => !empty($data['province_ids']) ? implode(',', $data['province_ids']) : null,
             'region' => !empty($data['region']) ? $data['region'] : null,
             'station_ids' => !empty($data['station_ids']) ? implode(',', $data['station_ids']) : null,
