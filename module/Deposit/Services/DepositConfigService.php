@@ -244,6 +244,8 @@ class DepositConfigService
         $workTypes =  $res['WorkTypeListing']['data'];
         $provinces =  $res['ProvinceListing']['data'];
         $stations =  $res['StationListing']['data'];
+        $provinceByStation = Arr::pluck($stations, 'province');
+        $provinceIdByStation = Arr::pluck($provinceByStation, 'id');
 
         if ($dataUpdate['department_id'] != $department) {
             return [
@@ -280,7 +282,7 @@ class DepositConfigService
                 'errorCode' => AppErrorCodes::CODE_4009
             ];
         }
-        if (array_diff($dataUpdate['station_ids'], Arr::pluck($stations, 'id'))) {
+        if (array_diff($dataUpdate['station_ids'], Arr::pluck($stations, 'id')) || array_diff($provinceIdByStation, Arr::pluck($provinces, 'id'))) {
             return [
                 'success' => false,
                 'error' => true,
