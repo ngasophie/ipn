@@ -11,6 +11,8 @@ class GnotifyHelper
     public const SEND_SMS_PATH      = '/api/v1/notify/send/sms';
     public const SEND_EMAIL_PATH    = '/api/v1/notify/send/email';
 
+    private const TIMEOUT_LIMIT = 15;
+
     public static function sendSmsByGnotify($phone, $content, $data = [])
     {
         $apiUrl  = config('gnotify.host') . self::SEND_SMS_PATH;
@@ -50,6 +52,6 @@ class GnotifyHelper
             $params['data'] = $data;
         }
 
-        return Http::withHeaders($header)->post($apiUrl, $params);
+        return Http::withHeaders($header)->timeout(self::TIMEOUT_LIMIT)->post($apiUrl, $params);
     }
 }

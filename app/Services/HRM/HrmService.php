@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 class HrmService extends ExternalService implements \App\Contracts\HrmService
 {
     public static int $RETRY_LIMIT   = 2;
-    public static int $TIMEOUT_LIMIT = 30; // seconds
+    public static int $TIMEOUT_LIMIT = 15; // seconds
 
     public const HRM_API = [];
 
@@ -21,7 +21,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             $url      = $host . $endpoint;
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp())
-                ->withoutVerifying()
+                ->timeout(self::$TIMEOUT)
                 ->get($url);
 
             static::saveErrorLogIfFailed($response);
@@ -46,7 +46,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp())
                 ->timeout(static::$TIMEOUT_LIMIT)
-                ->withoutVerifying()
                 ->get($url);
 
             static::saveErrorLogIfFailed($response);
@@ -71,7 +70,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp())
                 ->timeout(static::$TIMEOUT_LIMIT)
-                ->withoutVerifying()
                 ->get($url);
 
             static::saveErrorLogIfFailed($response);
@@ -94,7 +92,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             ];
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp('erp_graphql'))
-                ->withoutVerifying()
                 ->timeout(static::$TIMEOUT_LIMIT)
                 ->asJson()
                 ->post($url, $data);
@@ -121,7 +118,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             ];
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp('user-profile-read'))
-                ->withoutVerifying()
                 ->timeout(static::$TIMEOUT_LIMIT)
                 ->get($url, $data);
 
@@ -145,7 +141,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             ];
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp('user-profile-read'))
-                ->withoutVerifying()
                 ->timeout(static::$TIMEOUT_LIMIT)
                 ->get($url, $data);
 
@@ -165,7 +160,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             $url      = $host . $endpoint;
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp())
-                ->withoutVerifying()
                 ->get($url, ['phone' => $phone]);
 
             self::saveErrorLogIfFailed($response);
@@ -184,7 +178,6 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             $url      = $host . $endpoint;
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp())
-                ->withoutVerifying()
                 ->get($url, ['user_id' => $userId]);
 
             self::saveErrorLogIfFailed($response);
@@ -204,7 +197,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
 
             $data = ['user_id' => $userId, 'team_type' => $teamType, 'group_type' => $groupType];
 
-            $response = Http::withToken(GhtkIdAuthService::authenticateErp())->get($url, $data);
+            $response = Http::withToken(GhtkIdAuthService::authenticateErp())->timeout(self::$TIMEOUT)->get($url, $data);
 
             self::saveErrorLogIfFailed($response);
 
@@ -219,11 +212,11 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
         try {
             $host     = config('services.hrm-api.domain');
             $url      = $host . $api['end_point'];
-            $request = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']));
+            $request  = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']))->timeout(self::$TIMEOUT);
             $response = match ($api['method']) {
-                'GET' => $request->get($url, $params),
-                'POST' => $request->post($url, $params),
-                'PUT' => $request->put($url, $params),
+                'GET'    => $request->get($url, $params),
+                'POST'   => $request->post($url, $params),
+                'PUT'    => $request->put($url, $params),
                 'DELETE' => $request->delete($url, $params)
             };
 
@@ -241,7 +234,7 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             $host     = config('services.hrm-api.domain');
             $endpoint = '/erp/deposit/create-deposit-history';
             $url      = $host . $endpoint;
-            $response = Http::withToken(GhtkIdAuthService::authenticateErp('deposit'))->timeout(30)->post($url, $data);
+            $response = Http::withToken(GhtkIdAuthService::authenticateErp('deposit'))->timeout(self::$TIMEOUT)->post($url, $data);
 
             self::saveErrorLogIfFailed($response);
 
