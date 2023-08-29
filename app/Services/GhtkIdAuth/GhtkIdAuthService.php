@@ -16,6 +16,8 @@ class GhtkIdAuthService
     protected static $redisServiceKey = '';
     protected static $auth            = [];
 
+    private const TIMEOUT_LIMIT = 15;
+
     /**
      * GhtkIdAuthService constructor.
      */
@@ -64,7 +66,7 @@ class GhtkIdAuthService
         return Http::withHeaders([
             'Content-Type'  => 'application/json',
             'Authorization' => 'Basic ' . base64_encode($clientId . ':' . $clientSecret),
-        ])->post(static::$SERVICE_URL, self::$params);
+        ])->timeout(self::TIMEOUT_LIMIT)->post(static::$SERVICE_URL, self::$params);
     }
 
     public static function writeAccessToken($access_token, $expires_in)

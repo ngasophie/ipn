@@ -31,6 +31,8 @@ class JwtOfflineValidator
     private HeaderCheckerManager $_headerChecker;
     private const CACHE_IAM_KEY = 'cache_get_list_iam_key';
 
+
+    private const TIMEOUT_LIMIT = 15;
     protected JWT $_jws;
     protected JWSLoader $_loader;
     protected JWKSet $_jwkSet;
@@ -45,7 +47,7 @@ class JwtOfflineValidator
         if (Cache::has(self::CACHE_IAM_KEY)) {
             return Cache::get(self::CACHE_IAM_KEY);
         }
-        $response = Http::get(config('iam.api.authUrl') . AuthService::API_GET_LIST_KEYS);
+        $response = Http::timeout(self::TIMEOUT_LIMIT)->get(config('iam.api.authUrl') . AuthService::API_GET_LIST_KEYS);
         $jsonBody = json_decode($response, true);
         $jwks     = $jsonBody['data'] ?? null;
         if (null == $jwks) {
