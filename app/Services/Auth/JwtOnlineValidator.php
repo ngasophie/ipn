@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Http;
 
 class JwtOnlineValidator
 {
+
+    private const TIMEOUT_LIMIT = 15;
     /**
      * @param mixed $token
      *
@@ -46,6 +48,6 @@ class JwtOnlineValidator
             'token_type_hint' => 'access_token',
         ];
 
-        return Http::asForm()->withHeaders($header)->post($domainAuth . $path, $params);
+        return Http::asForm()->timeout(self::TIMEOUT_LIMIT)->withHeaders($header)->post($domainAuth . $path, $params);
     }
 }

@@ -214,7 +214,8 @@ class GstorageHelper
         ];
 
         $response = Http::withToken(GhtkIdAuthService::authenticateErp('gs'))
-            ->retry(3, 10, throw: false)
+            ->timeout(self::SERVICE_TIMEOUT)
+            ->retry(3, 1000, throw: false)
             ->asJson()
             ->post($apiUrl, $data);
 
@@ -246,7 +247,8 @@ class GstorageHelper
         $api      = $this->host . self::PATH_GET_FILES_INFO . '?id=' . implode(',', $fileIds);
 
         $response = Http::withToken(GhtkIdAuthService::authenticateErp('gs'))
-            ->retry(3, 10, throw: false)
+            ->timeout(self::SERVICE_TIMEOUT)
+            ->retry(3, 1000, throw: false)
             ->get($api);
 
         /*
