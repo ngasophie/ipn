@@ -62,9 +62,9 @@ class DepositConfigRepository extends BaseRepository
             ->groupBy('deposit_configs.id');
     }
 
-    public function getConfigByIds($depositConfigIds)
+    public function getConfigByIds($depositConfigIds, $order = 'asc')
     {
-        return $this->queryGetConfig()->whereIn('deposit_configs.id', $depositConfigIds)->get();
+        return $this->queryGetConfig()->whereIn('deposit_configs.id', $depositConfigIds)->orderBy('id', $order)->get();
     }
 
     public function getAll()

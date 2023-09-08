@@ -133,7 +133,7 @@ class DepositConfigService
         $meta   = $result->toArray();
         unset($meta['data']);
         $depositConfigsIds = $result->pluck('id')->toArray();
-        $depositConfigInfos = $this->depositConfigRepository->getConfigByIds($depositConfigsIds);
+        $depositConfigInfos = $this->depositConfigRepository->getConfigByIds($depositConfigsIds, 'desc');
         $res = DepositConfigResource::make($depositConfigInfos)->resolve();
 
         return [
