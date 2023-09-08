@@ -40,7 +40,7 @@ class DepositConfigRepository extends BaseRepository
                 ->whereIn('work_type_id', $conditions['work_type_ids']);
         }
 
-        return $query->distinct()->select('deposit_configs.id')->paginate($conditions['limit'])
+        return $query->orderBy('id', 'desc')->distinct()->select('deposit_configs.id')->paginate($conditions['limit'])
             ->appends($conditions);
     }
 
