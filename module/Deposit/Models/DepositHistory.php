@@ -21,5 +21,42 @@ class DepositHistory extends Model
     public const STATUS_ACCOUNTANT_REFUSE                = 'accountant_refuse';
     public const STATUS_DELETED                          = 'deleted';
 
+    protected $fillable = [
+        'id',
+        'deposit_id',
+        'deposited_money',
+        'date_time',
+        'payment_method',
+        'file',
+        'type',
+        'cashier_id',
+        'bill_id',
+        'status',
+        'created_by',
+        'modified_by',
+        'created',
+        'modified',
+    ];
+
+    protected $table = 'deposit_histories';
+
+    public const PAGE = 1;
+    public const LIMIT = 10;
+
+    public const DELETED = 1;
+
+    /**
+     * The name of the "created at" column.
+     *
+     * @var string
+     */
+    public const CREATED_AT = 'created';
+
+    /**
+     * The name of the "updated at" column.
+     *
+     * @var string
+     */
+    public const UPDATED_AT = 'modified';
 
 }

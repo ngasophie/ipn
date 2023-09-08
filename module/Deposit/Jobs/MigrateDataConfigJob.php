@@ -10,7 +10,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Module\Deposit\Services\DepositConfigService;
-use Module\Recruitment\Repositories\CandidateRepository;
 
 class MigrateDataConfigJob implements ShouldQueue
 {

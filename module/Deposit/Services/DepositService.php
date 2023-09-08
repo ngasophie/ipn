@@ -5,23 +5,42 @@ namespace Module\Deposit\Services;
 use App\Services\EWallet\EWalletService;
 use App\Services\HRM\HrmService;
 use App\Support\Constants\AppErrorCodes;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Module\Deposit\Jobs\MigrateDataDepositHistoryJob;
+use Module\Deposit\Jobs\MigrateDataDepositJob;
+use Module\Deposit\Jobs\MigrateDataDepositRefundJob;
 use Module\Deposit\Models\DepositHistory;
 use Module\Deposit\Repositories\DepositHistoryInfoRepository;
+use Module\Deposit\Repositories\DepositHistoryRepository;
+use Module\Deposit\Repositories\DepositRefundRepository;
+use Module\Deposit\Repositories\DepositRepository;
 use Module\Deposit\Repositories\QRBankRequestRepository;
+use Module\Deposit\Supports\GraphqlQueries\DepositHistoryQueries;
+use Module\Deposit\Supports\GraphqlQueries\DepositQueries;
+use Module\Deposit\Supports\GraphqlQueries\DepositRefundQueries;
 
 class DepositService
 {
     protected $depositHistoryInfoRepository;
     protected $qrBankRequestRepository;
+    protected $depositRepository;
+    protected $depositHistoryRepository;
+    protected $depositRefundRepository;
 
     public function __construct(
         DepositHistoryInfoRepository $depositHistoryInfoRepository,
-        QRBankRequestRepository $qrBankRequestRepository
+        QRBankRequestRepository $qrBankRequestRepository,
+        DepositRepository $depositRepository,
+        DepositHistoryRepository $depositHistoryRepository,
+        DepositRefundRepository $depositRefundRepository
     ) {
         $this->depositHistoryInfoRepository = $depositHistoryInfoRepository;
         $this->qrBankRequestRepository = $qrBankRequestRepository;
+        $this->depositRepository = $depositRepository;
+        $this->depositHistoryRepository = $depositHistoryRepository;
+        $this->depositRefundRepository = $depositRefundRepository;
     }
     public function paymentViaQR($data)
     {
@@ -118,5 +137,225 @@ class DepositService
             ];
         }
         return $depositInfo;
+    }
+
+    public function handleMigrateDataDeposit()
+    {
+        try {
+            $response = HrmService::graphQl(DepositQueries::DepositListing(['limit' => 1]));
+            $total = $response['data']['DepositListing']['total'];
+
+            $limit = 10000; // Lấy 1 lần 10k bản ghi
+            $totalPage = round($total / $limit) + 1;
+            for($i = 1; $i<= $totalPage; $i++)
+            {
+                MigrateDataDepositJob::dispatch([
+                    'page' => $i
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function handleMigrateDataDepositHistory()
+    {
+        try {
+            $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['limit' => 1]));
+            $total = $response['data']['DepositHistoryListing']['total'];
+
+            $totalPage = round($total / 10000) + 1;
+            for($i = 1; $i<= $totalPage; $i++)
+            {
+                MigrateDataDepositHistoryJob::dispatch([
+                    'page' => $i
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function handleMigrateDataDepositRefund()
+    {
+        try {
+            $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['limit' => 1]));
+            $total = $response['data']['DepositRefundListing']['total'];
+
+            $totalPage = round($total / 10000) + 1;
+            for($i = 1; $i<= $totalPage; $i++)
+            {
+                MigrateDataDepositRefundJob::dispatch([
+                    'page' => $i
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function migrateDataDeposit($page)
+    {
+        try {
+            $response = HrmService::graphQl(DepositQueries::DepositListing(['page' => $page]));
+            $depositIds = Arr::pluck($response['data']['DepositListing']['data'], 'id');
+            $deposits = $this->depositRepository->getByIds($depositIds);
+            foreach ($response['data']['DepositListing']['data'] as $item) {
+                try {
+                    // Lưu theo department
+                    $checkExist = $deposits->where('id', $item['id'])->first();
+                    if(!$checkExist) {
+                        $this->depositRepository->create([
+                            'id' => $item['id'],
+                            'master_profile_id' => $item['master_profile_id'],
+                            'user_id' => $item['user_id'],
+                            'state' => $item['state'],
+                            'payment_money' => $item['payment_money'],
+                            'receivables_at_work' => $item['receivables_at_work'],
+                            'status' => $item['status'],
+                            'note' => $item['note'],
+                            'created_by' => $item['created_by'],
+                            'modified_by' => $item['modified_by'],
+                            'created' => $item['created'],
+                            'modified' => $item['modified'],
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function migrateDataDepositHistory($page)
+    {
+        try {
+            $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['page' => $page]));
+            $depositHistoryIds = Arr::pluck($response['data']['DepositHistoryListing']['data'], 'id');
+            $depositHistories = $this->depositHistoryRepository->getByIds($depositHistoryIds);
+            foreach ($response['data']['DepositHistoryListing']['data'] as $item) {
+                try {
+                    // Lưu theo department
+                    $checkExist = $depositHistories->where('id', $item['id'])->first();
+                    if(!$checkExist) {
+                        $this->depositHistoryRepository->create([
+                            'id' => $item['id'],
+                            'deposit_id' => $item['sgw_deposit_id'],
+                            'deposited_money' => $item['deposited_money'],
+                            'date_time' => $item['date_time'],
+                            'payment_method' => $item['payment_method'],
+                            'file' => $item['file'],
+                            'type' => $item['type'],
+                            'cashier_id' => $item['cashier_id'],
+                            'bill_id' => $item['bill_id'],
+                            'status' => $item['status'],
+                            'created_by' => $item['created_by'],
+                            'modified_by' => $item['modified_by'],
+                            'created' => $item['created'],
+                            'modified' => $item['modified'],
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function migrateDataDepositRefund($page)
+    {
+        try {
+            $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['page' => $page]));
+            $depositRefundIds = Arr::pluck($response['data']['DepositRefundListing']['data'], 'id');
+            $depositRefundIds = $this->depositRefundRepository->getByIds($depositRefundIds);
+            foreach ($response['data']['DepositRefundListing']['data'] as $item) {
+                try {
+                    // Lưu theo department
+                    $checkExist = $depositRefundIds->where('id', $item['id'])->first();
+                    if(!$checkExist) {
+                        $this->depositRefundRepository->create([
+                            'id' => $item['id'],
+                            'master_profile_id' => $item['master_profile_id'],
+                            'request_money' => $item['request_money'],
+                            'status' => $item['status'],
+                            'reason' => $item['reason'],
+                            'date_expect_refund' => $item['date_expect_refund'],
+                            'created_by' => $item['created_by'],
+                            'modified_by' => $item['modified_by'],
+                            'created' => $item['created'],
+                            'modified' => $item['modified'],
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
     }
 }

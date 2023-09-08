@@ -98,8 +98,8 @@ class DepositConfigService
 
                             $this->insertDataConfig($depositConfig->id, $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $item['region'], array_filter(explode(',', $item['provinceId'])) ?? [], $validate['data']['station_ids'] ?? []);
                         }
-                        DB::commit();
                     }
+                    DB::commit();
                 } catch (\Exception $e) {
                     DB::rollBack();
                 }

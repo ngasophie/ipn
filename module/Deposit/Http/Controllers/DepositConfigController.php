@@ -2,7 +2,6 @@
 
 namespace Module\Deposit\Http\Controllers;
 
-use App\Services\Http\HttpResponseErrorCode;
 use App\Support\Constants\AppErrorCodes;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Request;
