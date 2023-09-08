@@ -18,7 +18,7 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => !empty(env('LOGGING', 1)) ? env('LOG_CHANNEL', 'stack') : 'none',
 
     /*
     |--------------------------------------------------------------------------
@@ -151,6 +151,11 @@ return [
             'level'     => 'error',
             'bubble'    => true, // Whether the messages that are handled can bubble up the stack or not
             'formatter' => CustomizeFormatter::class,
+        ],
+
+        'none' => [
+            'driver'  => 'monolog',
+            'handler' => \Monolog\Handler\NullHandler::class,
         ],
     ],
 ];
