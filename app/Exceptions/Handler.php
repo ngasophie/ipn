@@ -90,7 +90,6 @@ class Handler extends ExceptionHandler
 
         logger()->error($e);
 
-
         // Các lỗi về DB
         if ($e instanceof \PDOException) {
             GchatSendMessageJob::dispatch(config('gchat.alert_db_channel'), $mesError);

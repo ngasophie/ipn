@@ -70,7 +70,6 @@ trait MigrateAuthorize
         }
 
         throw UnauthorizedException::forPermissions([$ability], $result['message'] ?? '');
-
     }
 
     /**
