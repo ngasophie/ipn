@@ -254,6 +254,7 @@ class DepositService
                         ]);
                     }
                 } catch (\Exception $e) {
+                    report($e);
                     continue;
                 }
             }
@@ -301,6 +302,7 @@ class DepositService
                         ]);
                     }
                 } catch (\Exception $e) {
+                    report($e);
                     continue;
                 }
             }
@@ -344,6 +346,7 @@ class DepositService
                         ]);
                     }
                 } catch (\Exception $e) {
+                    report($e);
                     continue;
                 }
             }
