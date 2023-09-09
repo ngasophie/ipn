@@ -145,7 +145,7 @@ class DepositService
             $response = HrmService::graphQl(DepositQueries::DepositListing(['limit' => 1]));
             $total = $response['data']['DepositListing']['total'];
 
-            $limit = 10000; // Lấy 1 lần 10k bản ghi
+            $limit = 5000; // Lấy 1 lần 5k bản ghi
             $totalPage = round($total / $limit) + 1;
             for($i = 1; $i<= $totalPage; $i++)
             {
@@ -173,8 +173,8 @@ class DepositService
         try {
             $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['limit' => 1]));
             $total = $response['data']['DepositHistoryListing']['total'];
-
-            $totalPage = round($total / 10000) + 1;
+            $limit = 5000; // Lấy 1 lần 5k bản ghi
+            $totalPage = round($total / $limit) + 1;
             for($i = 1; $i<= $totalPage; $i++)
             {
                 MigrateDataDepositHistoryJob::dispatch([
@@ -201,8 +201,8 @@ class DepositService
         try {
             $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['limit' => 1]));
             $total = $response['data']['DepositRefundListing']['total'];
-
-            $totalPage = round($total / 10000) + 1;
+            $limit = 5000; // Lấy 1 lần 5k bản ghi
+            $totalPage = round($total / $limit) + 1;
             for($i = 1; $i<= $totalPage; $i++)
             {
                 MigrateDataDepositRefundJob::dispatch([
