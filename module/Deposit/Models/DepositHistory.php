@@ -25,7 +25,7 @@ class DepositHistory extends Model
         'id',
         'deposit_id',
         'deposited_money',
-        'date_time',
+        'date',
         'payment_method',
         'file',
         'type',

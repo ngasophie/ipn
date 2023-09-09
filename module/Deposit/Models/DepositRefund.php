@@ -12,7 +12,7 @@ class DepositRefund extends Model
         'request_money',
         'status',
         'reason',
-        'date_expect_refund',
+        'expect_refund_date',
         'created_by',
         'modified_by',
         'created',
