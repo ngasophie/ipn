@@ -39,7 +39,7 @@ class MigrateDataDepositHistoryJob implements ShouldQueue
     public function handle()
     {
         $depositService = resolve(DepositService::class);
-        $depositService->migrateDataDepositHistory($this->data['page']);
+        $depositService->migrateDataDepositHistory($this->data['page'], $this->data['limit']);
 
         Log::info('End job migrate data deposit config');
     }

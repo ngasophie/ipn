@@ -150,7 +150,8 @@ class DepositService
             for($i = 1; $i<= $totalPage; $i++)
             {
                 MigrateDataDepositJob::dispatch([
-                    'page' => $i
+                    'page' => $i,
+                    'limit' => $limit
                 ]);
             }
 
@@ -178,7 +179,8 @@ class DepositService
             for($i = 1; $i<= $totalPage; $i++)
             {
                 MigrateDataDepositHistoryJob::dispatch([
-                    'page' => $i
+                    'page' => $i,
+                    'limit' => $limit
                 ]);
             }
 
@@ -206,7 +208,8 @@ class DepositService
             for($i = 1; $i<= $totalPage; $i++)
             {
                 MigrateDataDepositRefundJob::dispatch([
-                    'page' => $i
+                    'page' => $i,
+                    'limit' => $limit
                 ]);
             }
 
@@ -224,10 +227,10 @@ class DepositService
         }
     }
 
-    public function migrateDataDeposit($page)
+    public function migrateDataDeposit($page, $limit)
     {
         try {
-            $response = HrmService::graphQl(DepositQueries::DepositListing(['page' => $page]));
+            $response = HrmService::graphQl(DepositQueries::DepositListing(['page' => $page, 'limit' => $limit]));
             $depositIds = Arr::pluck($response['data']['DepositListing']['data'], 'id');
             $deposits = $this->depositRepository->getByIds($depositIds);
             foreach ($response['data']['DepositListing']['data'] as $item) {
@@ -269,10 +272,10 @@ class DepositService
         }
     }
 
-    public function migrateDataDepositHistory($page)
+    public function migrateDataDepositHistory($page, $limit)
     {
         try {
-            $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['page' => $page]));
+            $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['page' => $page, 'limit' => $limit]));
             $depositHistoryIds = Arr::pluck($response['data']['DepositHistoryListing']['data'], 'id');
             $depositHistories = $this->depositHistoryRepository->getByIds($depositHistoryIds);
             foreach ($response['data']['DepositHistoryListing']['data'] as $item) {
@@ -316,10 +319,10 @@ class DepositService
         }
     }
 
-    public function migrateDataDepositRefund($page)
+    public function migrateDataDepositRefund($page, $limit)
     {
         try {
-            $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['page' => $page]));
+            $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['page' => $page, 'limit' => $limit]));
             $depositRefundIds = Arr::pluck($response['data']['DepositRefundListing']['data'], 'id');
             $depositRefundIds = $this->depositRefundRepository->getByIds($depositRefundIds);
             foreach ($response['data']['DepositRefundListing']['data'] as $item) {

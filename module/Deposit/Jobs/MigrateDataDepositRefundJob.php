@@ -40,7 +40,7 @@ class MigrateDataDepositRefundJob implements ShouldQueue
     public function handle()
     {
         $depositService = resolve(DepositService::class);
-        $depositService->migrateDataDepositRefund($this->data['page']);
+        $depositService->migrateDataDepositRefund($this->data['page'], $this->data['limit']);
 
         Log::info('End job migrate data deposit config');
     }
