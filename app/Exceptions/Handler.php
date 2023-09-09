@@ -4,12 +4,10 @@ namespace App\Exceptions;
 
 use App\Jobs\GchatSendMessageJob;
 use App\Support\Constants\AppErrorCodes;
-use App\Support\Constants\HttpStatusCode;
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Jose\Component\Checker\InvalidClaimException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -89,11 +87,8 @@ class Handler extends ExceptionHandler
 
             return;
         }
-        Log::info(5);
 
         logger()->error($e);
-
-        Log::info(6);
 
 
         // Các lỗi về DB

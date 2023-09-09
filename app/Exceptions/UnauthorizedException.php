@@ -2,9 +2,7 @@
 
 namespace App\Exceptions;
 
-use App\Support\AppErrorMessages;
 use App\Support\Constants\AppErrorCodes;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class UnauthorizedException extends HttpException
@@ -25,8 +23,6 @@ class UnauthorizedException extends HttpException
     {
         $exception                      = new static(AppErrorCodes::CODE_1101, $message, null, []);
         $exception->requiredPermissions = $permissions;
-        Log::info(4);
-
 
         return $exception;
     }
