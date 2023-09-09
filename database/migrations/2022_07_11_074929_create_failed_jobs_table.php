@@ -12,8 +12,8 @@ return new class() extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql_erp_log')->hasTable('failed_jobs')) {
-            Schema::connection('mysql_erp_log')->create('failed_jobs', function (Blueprint $table) {
+        if (!Schema::connection('mysql')->hasTable('failed_jobs')) {
+            Schema::connection('mysql')->create('failed_jobs', function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->string('uuid')->unique()->comment('uuid để run command khi cần retry, forget job lỗi này');
                 $table->text('connection')->comment('loại kết nối của job lỗi này');

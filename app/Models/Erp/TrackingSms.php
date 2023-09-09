@@ -9,7 +9,7 @@ class TrackingSms extends Model
 {
     use EncryptsAttributes;
 
-    protected $connection = 'mysql_erp_log';
+    protected $connection = 'mysql';
 
     protected $table = 'tracking_sms';
 
