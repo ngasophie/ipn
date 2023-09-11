@@ -7,7 +7,7 @@ class DepositHistoryQueries
     public static function DepositHistoryListing(array $args): string
     {
         $page  = $args['page'] ?? 1;
-        $limit = $args['limit'] ?? 10000;
+        $limit = $args['limit'] ?? 10;
 
         return "{
           DepositHistoryListing(

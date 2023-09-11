@@ -7,7 +7,7 @@ class DepositQueries
     public static function DepositListing(array $args): string
     {
         $page  = $args['page'] ?? 1;
-        $limit = $args['limit'] ?? 10000;
+        $limit = $args['limit'] ?? 10;
 
         return "{
           DepositListing(

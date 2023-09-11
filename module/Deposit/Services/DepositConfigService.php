@@ -100,7 +100,7 @@ class DepositConfigService
                         }
                     }
                     DB::commit();
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     DB::rollBack();
                 }
             }
@@ -109,7 +109,7 @@ class DepositConfigService
                 'success' => true,
                 'data' => []
             ];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             report($e);
 
             return [
@@ -351,7 +351,7 @@ class DepositConfigService
             ]);
 
             return ['success' => true, 'data' => []];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
 
             return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];
@@ -521,7 +521,7 @@ class DepositConfigService
             ]);
 
             return ['success' => true, 'data' => []];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
 
             return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];

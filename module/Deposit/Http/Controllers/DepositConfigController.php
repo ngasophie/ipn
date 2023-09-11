@@ -353,10 +353,8 @@ class DepositConfigController extends Controller
      */
     public function exportConfig(Request $request)
     {
-        $checkPer = Auth::user()->canPer('deposit-config.export', throwException: false);
-        if (!$checkPer) {
-            return response_error(AppErrorCodes::CODE_1101, httpStatusCode: 403);
-        }
+        Auth::user()->canPer('deposit-config.export');
+
         try {
             $result = $this->depositConfigService->exportConfig();
             if (is_array($result) && !empty($result['error'])) {

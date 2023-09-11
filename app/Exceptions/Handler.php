@@ -133,7 +133,7 @@ class Handler extends ExceptionHandler
         });
 
         $this->renderable(function (UnauthorizedException $e) {
-            return response_error($e->getCode(), $e->getMessage());
+            return response_error($e->getCode(), $e->getMessage(), httpStatusCode: $e->getStatusCode());
         });
 
         $this->renderable(function (ValidationException $e) {

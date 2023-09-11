@@ -2,7 +2,7 @@
 
 namespace App\Exceptions;
 
-use App\Support\Constants\AppErrorCodes;
+use App\Support\Constants\HttpStatusCode;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class UnauthorizedException extends HttpException
@@ -13,7 +13,7 @@ class UnauthorizedException extends HttpException
 
     public static function forRoles(array $roles, $message = ''): self
     {
-        $exception                = new static(AppErrorCodes::CODE_1101, $message, null, []);
+        $exception                = new static(HttpStatusCode::STATUS_FORBIDDEN, $message, null, []);
         $exception->requiredRoles = $roles;
 
         return $exception;
@@ -21,7 +21,7 @@ class UnauthorizedException extends HttpException
 
     public static function forPermissions(array $permissions, $message = ''): self
     {
-        $exception                      = new static(AppErrorCodes::CODE_1101, $message, null, []);
+        $exception                      = new static(HttpStatusCode::STATUS_FORBIDDEN, $message, null, []);
         $exception->requiredPermissions = $permissions;
 
         return $exception;
@@ -29,7 +29,7 @@ class UnauthorizedException extends HttpException
 
     public static function forRolesOrPermissions(array $rolesOrPermissions, $message = ''): self
     {
-        $exception                      = new static(AppErrorCodes::CODE_1101, $message, null, []);
+        $exception                      = new static(HttpStatusCode::STATUS_FORBIDDEN, $message, null, []);
         $exception->requiredPermissions = $rolesOrPermissions;
 
         return $exception;
