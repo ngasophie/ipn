@@ -258,7 +258,10 @@ class DepositService
                     'modified' => $item['modified'],
                 ];
             }
-            $this->depositRepository->insert($dataCreate);
+            foreach (array_chunk($dataCreate,1000) as $data)
+            {
+                $this->depositRepository->insert($data);
+            }
 
             DB::commit();
 
@@ -306,8 +309,11 @@ class DepositService
                     'modified' => $item['modified'],
                 ];
             }
+            foreach (array_chunk($dataCreate,1000) as $data)
+            {
+                $this->depositHistoryRepository->insert($data);
+            }
 
-            $this->depositHistoryRepository->insert($dataCreate);
             DB::commit();
 
             return [
@@ -349,7 +355,10 @@ class DepositService
                     'modified' => $item['modified'],
                 ];
             }
-            $this->depositRefundRepository->insert($dataCreate);
+            foreach (array_chunk($dataCreate,1000) as $data)
+            {
+                $this->depositRefundRepository->insert($data);
+            }
 
             DB::commit();
 
