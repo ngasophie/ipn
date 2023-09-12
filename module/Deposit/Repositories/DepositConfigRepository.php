@@ -85,4 +85,33 @@ class DepositConfigRepository extends BaseRepository
     {
         return $this->_model->where('id', $id)->first();
     }
+
+    public function getConfigByRule($conditions)
+    {
+        return $this->_model->where('deposit_configs.is_deleted', 0)
+            ->where('from', '<=', $conditions['date'])
+            ->where(function($query) use ($conditions) {
+                $query->where('to', '>=', $conditions['date'])
+                    ->orWhereNull('to');
+            })
+            ->join('position_deposit_configs', 'position_deposit_configs.deposit_config_id', 'deposit_configs.id')
+            ->join('work_type_deposit_configs', 'work_type_deposit_configs.position_deposit_config_id', 'position_deposit_configs.id')
+            ->leftjoin('station_deposit_configs', 'station_deposit_configs.deposit_config_id', 'deposit_configs.id')
+            ->leftjoin('province_deposit_configs', 'province_deposit_configs.deposit_config_id', 'deposit_configs.id')
+            ->leftjoin('region_deposit_configs', 'region_deposit_configs.deposit_config_id', 'deposit_configs.id')
+            ->where('payment_money', '>=', 0)
+            ->where('department_id', $conditions['department_id'])
+            ->where('position_deposit_configs.position_id', $conditions['position_ids'])
+            ->where('work_type_deposit_configs.work_type_id', $conditions['work_type_id'])
+            ->where(function($query) use ($conditions) {
+                $query->where('region_deposit_configs.region', $conditions['region'])->orWhereNull('region');
+            })
+            ->where(function($query) use ($conditions) {
+                $query->where('province_deposit_configs.province_id', $conditions['province_id'])->orWhereNull('province_id');
+            })
+            ->where(function($query) use ($conditions) {
+                $query->where('station_deposit_configs.station_id', $conditions['station_id'])->orWhereNull('station_id');
+            })->get();
+
+    }
 }
