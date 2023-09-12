@@ -76,6 +76,7 @@ class AppErrorCodes
     public const CODE_4008 = 4008; // Loại hình làm việc không hợp lệ
     public const CODE_4009 = 4009; // Thành phố làm việc không hợp lệ
     public const CODE_4010 = 4010; // Kho làm việc không hợp lệ
+    public const CODE_4011 = 4011; // Tồn tại bản ghi config cọc giống với config đang chỉnh sửa. Vui lòng thay đổi config
 
     /* End Code cho API mobile */
     /**

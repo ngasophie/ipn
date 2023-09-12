@@ -99,7 +99,7 @@ return [
 
     'failed' => [
         'driver'   => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
-        'database' => env('DB_CONNECTION_QUEUE_FAILED', 'mysql_erp_log'),
+        'database' => env('DB_CONNECTION_QUEUE_FAILED', 'mysql'),
         'table'    => 'failed_jobs',
     ],
 

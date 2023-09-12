@@ -4,7 +4,6 @@ namespace App\Exceptions;
 
 use App\Jobs\GchatSendMessageJob;
 use App\Support\Constants\AppErrorCodes;
-use App\Support\Constants\HttpStatusCode;
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;
@@ -134,7 +133,7 @@ class Handler extends ExceptionHandler
         });
 
         $this->renderable(function (UnauthorizedException $e) {
-            return response_error($e->getCode(), $e->getMessage());
+            return response_error($e->getCode(), $e->getMessage(), httpStatusCode: $e->getStatusCode());
         });
 
         $this->renderable(function (ValidationException $e) {

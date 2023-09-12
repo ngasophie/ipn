@@ -4,6 +4,9 @@ namespace Module\Deposit\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Module\Deposit\Console\Commands\MigrateDataConfig;
+use Module\Deposit\Console\Commands\MigrateDataDeposit;
+use Module\Deposit\Console\Commands\MigrateDataDepositHistory;
+use Module\Deposit\Console\Commands\MigrateDataDepositRefund;
 
 class ConsoleServiceProvider extends ServiceProvider
 {
@@ -14,6 +17,9 @@ class ConsoleServiceProvider extends ServiceProvider
      */
     protected $commands = [
         MigrateDataConfig::class,
+        MigrateDataDeposit::class,
+        MigrateDataDepositHistory::class,
+        MigrateDataDepositRefund::class
     ];
 
     /**

@@ -98,9 +98,9 @@ class DepositConfigService
 
                             $this->insertDataConfig($depositConfig->id, $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $item['region'], array_filter(explode(',', $item['provinceId'])) ?? [], $validate['data']['station_ids'] ?? []);
                         }
-                        DB::commit();
                     }
-                } catch (\Exception $e) {
+                    DB::commit();
+                } catch (\Throwable $e) {
                     DB::rollBack();
                 }
             }
@@ -109,7 +109,7 @@ class DepositConfigService
                 'success' => true,
                 'data' => []
             ];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             report($e);
 
             return [
@@ -133,7 +133,7 @@ class DepositConfigService
         $meta   = $result->toArray();
         unset($meta['data']);
         $depositConfigsIds = $result->pluck('id')->toArray();
-        $depositConfigInfos = $this->depositConfigRepository->getConfigByIds($depositConfigsIds);
+        $depositConfigInfos = $this->depositConfigRepository->getConfigByIds($depositConfigsIds, 'desc');
         $res = DepositConfigResource::make($depositConfigInfos)->resolve();
 
         return [
@@ -244,6 +244,8 @@ class DepositConfigService
         $workTypes =  $res['WorkTypeListing']['data'];
         $provinces =  $res['ProvinceListing']['data'];
         $stations =  $res['StationListing']['data'];
+        $provinceByStation = Arr::pluck($stations, 'province');
+        $provinceIdByStation = Arr::pluck($provinceByStation, 'id');
 
         if ($dataUpdate['department_id'] != $department) {
             return [
@@ -280,7 +282,7 @@ class DepositConfigService
                 'errorCode' => AppErrorCodes::CODE_4009
             ];
         }
-        if (array_diff($dataUpdate['station_ids'], Arr::pluck($stations, 'id'))) {
+        if (array_diff($dataUpdate['station_ids'], Arr::pluck($stations, 'id')) || array_diff($provinceIdByStation, Arr::pluck($provinces, 'id'))) {
             return [
                 'success' => false,
                 'error' => true,
@@ -314,6 +316,11 @@ class DepositConfigService
                     'errorCode' => AppErrorCodes::CODE_4005
                 ];
             }
+            $existConfig = $this->checkExistConfig($data, $depositConfig->id);
+            if (!$existConfig['success'])
+            {
+                return $existConfig;
+            }
             // Validate department
             $validate = $this->validateDataUpdateConfig($data);
 
@@ -344,7 +351,7 @@ class DepositConfigService
             ]);
 
             return ['success' => true, 'data' => []];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
 
             return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];
@@ -434,5 +441,90 @@ class DepositConfigService
         }
 
         return collect($result);
+    }
+
+    public function checkExistConfig($data, $idUpdate = null)
+    {
+        if (!empty($data['position_ids'])) {
+            sort($data['position_ids']);
+        }
+        if (!empty($data['work_type_ids'])) {
+            sort($data['work_type_ids']);
+        }
+        if (!empty($data['province_ids'])) {
+            sort($data['province_ids']);
+        }
+        if (!empty($data['station_ids'])) {
+            sort($data['station_ids']);
+        }
+        $depositConfig = $this->depositConfigRepository->checkExistConfig([
+            'id' => !empty($idUpdate) ? $idUpdate : null,
+            'department_id' => $data['department_id'],
+            'position_ids' => !empty($data['position_ids']) ? implode(',', $data['position_ids']) : null,
+            'work_type_ids' => !empty($data['work_type_ids']) ? implode(',', $data['work_type_ids']) : null,
+            'from' => $data['from'],
+            'to' => !empty($data['to']) ? $data['to'] : null,
+            'province_ids' => !empty($data['province_ids']) ? implode(',', $data['province_ids']) : null,
+            'region' => !empty($data['region']) ? $data['region'] : null,
+            'station_ids' => !empty($data['station_ids']) ? implode(',', $data['station_ids']) : null,
+        ]);
+        if ($depositConfig) {
+            return [
+                'success' => false,
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_4011
+            ];
+        }
+
+        return ['success' => true];
+    }
+
+    public function createConfig($data)
+    {
+        try {
+            DB::beginTransaction();
+
+            $existConfig = $this->checkExistConfig($data);
+            if (!$existConfig['success'])
+            {
+                return $existConfig;
+            }
+            // Validate department
+            $validate = $this->validateDataUpdateConfig($data);
+
+            if (!$validate['success']) {
+                return $validate;
+            }
+            $config = $this->depositConfigRepository->create([
+                'department_id' => $data['department_id'],
+                'from' => !empty($data['from']) ? $data['from'] : now(),
+                'to' => !empty($data['to']) ? $data['to'] : null,
+                'payment_money' => $data['payment_money'],
+                'receivable_at_work' => $data['receivable_at_work'],
+                'created_by' => Auth::id(),
+                'modified_by' => Auth::id(),
+                'is_deleted' => 0
+            ]);
+            $this->insertDataConfig($config->id, $validate['data']['position_ids'] ?? [], $validate['data']['work_type_ids'] ?? [], $data['region'], $data['province_ids'] ?? [], $validate['data']['station_ids'] ?? []);
+
+            DB::commit();
+
+            AdminLogHelper::insertLog([
+                'file_info'     => self::class . ':' . __LINE__,
+                'fromable_type' => DepositConfig::class,
+                'fromable_id'   => $config->id,
+                'admin_id'      => 1,
+                'table'         => 'deposit_configs',
+                'action'        => AdminLogHelper::INSERT,
+                'data_before'   => json_encode([]),
+                'data_after'    => json_encode($data)
+            ]);
+
+            return ['success' => true, 'data' => []];
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];
+        }
     }
 }

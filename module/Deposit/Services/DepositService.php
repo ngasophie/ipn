@@ -9,25 +9,47 @@ use App\Services\HRM\HrmService;
 use App\Support\Constants\AppErrorCodes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Module\Deposit\Jobs\MigrateDataDepositHistoryJob;
+use Module\Deposit\Jobs\MigrateDataDepositJob;
+use Module\Deposit\Jobs\MigrateDataDepositRefundJob;
 use Module\Deposit\Models\DepositHistory;
 use Module\Deposit\Repositories\DepositConfigRepository;
 use Module\Deposit\Repositories\DepositHistoryInfoRepository;
+use Module\Deposit\Repositories\DepositHistoryRepository;
+use Module\Deposit\Repositories\DepositRefundRepository;
+use Module\Deposit\Repositories\DepositRepository;
 use Module\Deposit\Repositories\QRBankRequestRepository;
+use Module\Deposit\Supports\GraphqlQueries\DepositHistoryQueries;
+use Module\Deposit\Supports\GraphqlQueries\DepositQueries;
+use Module\Deposit\Supports\GraphqlQueries\DepositRefundQueries;
 use Module\Deposit\Supports\GraphqlQueries\ProfileDocumentAndPauseWorkQueries;
 
 class DepositService
 {
     protected $depositHistoryInfoRepository;
     protected $qrBankRequestRepository;
+    protected $depositRepository;
+    protected $depositHistoryRepository;
+    protected $depositRefundRepository;
+    protected $depositConfigRepository;
+
+    private const LIMIT = 5000;
 
     public function __construct(
         DepositHistoryInfoRepository $depositHistoryInfoRepository,
         QRBankRequestRepository $qrBankRequestRepository,
+        DepositRepository $depositRepository,
+        DepositHistoryRepository $depositHistoryRepository,
+        DepositRefundRepository $depositRefundRepository,
         DepositConfigRepository $depositConfigRepository
     ) {
         $this->depositHistoryInfoRepository = $depositHistoryInfoRepository;
         $this->qrBankRequestRepository = $qrBankRequestRepository;
+        $this->depositRepository = $depositRepository;
+        $this->depositHistoryRepository = $depositHistoryRepository;
+        $this->depositRefundRepository = $depositRefundRepository;
         $this->depositConfigRepository = $depositConfigRepository;
     }
     public function paymentViaQR($data)
@@ -125,6 +147,241 @@ class DepositService
             ];
         }
         return $depositInfo;
+    }
+
+    public function handleMigrateDataDeposit()
+    {
+        try {
+            $response = HrmService::graphQl(DepositQueries::DepositListing(['limit' => 1]));
+            $total = $response['data']['DepositListing']['total'];
+
+            $limit = self::LIMIT; // Lấy 1 lần 5k bản ghi
+            $totalPage = round($total / $limit) + 1;
+            for($i = 1; $i<= $totalPage; $i++)
+            {
+                MigrateDataDepositJob::dispatch([
+                    'page' => $i,
+                    'limit' => $limit
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function handleMigrateDataDepositHistory()
+    {
+        try {
+            $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['limit' => 1]));
+            $total = $response['data']['DepositHistoryListing']['total'];
+            $limit = self::LIMIT; // Lấy 1 lần 5k bản ghi
+            $totalPage = round($total / $limit) + 1;
+            for($i = 1; $i<= $totalPage; $i++)
+            {
+                MigrateDataDepositHistoryJob::dispatch([
+                    'page' => $i,
+                    'limit' => $limit
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function handleMigrateDataDepositRefund()
+    {
+        try {
+            $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['limit' => 1]));
+            $total = $response['data']['DepositRefundListing']['total'];
+            $limit = self::LIMIT; // Lấy 1 lần 5k bản ghi
+            $totalPage = round($total / $limit) + 1;
+            for($i = 1; $i<= $totalPage; $i++)
+            {
+                MigrateDataDepositRefundJob::dispatch([
+                    'page' => $i,
+                    'limit' => $limit
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function migrateDataDeposit($page, $limit)
+    {
+        try {
+            DB::beginTransaction();
+
+            $response = HrmService::graphQl(DepositQueries::DepositListing(['page' => $page, 'limit' => $limit]));
+            $deposits = $response['data']['DepositListing']['data'];
+            $depositIds = Arr::pluck($response['data']['DepositListing']['data'], 'id');
+            $depositExists = $this->depositRepository->getByIds($depositIds)->pluck('id')->toArray();
+            // Bản ghi chưa tồn tại
+            $notExist = collect($deposits)->whereNotIn('id', $depositExists)->whereNotNull('master_profile_id');
+            $dataCreate = [];
+            foreach ($notExist as $item) {
+                $dataCreate[] = [
+                    'id' => $item['id'],
+                    'master_profile_id' => $item['master_profile_id'],
+                    'user_id' => $item['user_id'],
+                    'state' => $item['state'],
+                    'payment_money' => $item['payment_money'],
+                    'receivables_at_work' => $item['receivables_at_work'],
+                    'status' => $item['status'],
+                    'note' => $item['note'],
+                    'created_by' => $item['created_by'],
+                    'modified_by' => $item['modified_by'],
+                    'created' => $item['created'],
+                    'modified' => $item['modified'],
+                ];
+            }
+            foreach (array_chunk($dataCreate,1000) as $data)
+            {
+                $this->depositRepository->insert($data);
+            }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function migrateDataDepositHistory($page, $limit)
+    {
+        try {
+            DB::beginTransaction();
+
+            $response = HrmService::graphQl(DepositHistoryQueries::DepositHistoryListing(['page' => $page, 'limit' => $limit]));
+            $depositHistories = $response['data']['DepositHistoryListing']['data'];
+            $depositHistoryIds = Arr::pluck($response['data']['DepositHistoryListing']['data'], 'id');
+            $depositHistoriesExists = $this->depositHistoryRepository->getByIds($depositHistoryIds)->pluck('id')->toArray();
+            $notExists = collect($depositHistories)->whereNotIn('id', $depositHistoriesExists)->whereNotNull('sgw_deposit_id');
+            $dataCreate = [];
+            foreach ($notExists as $item) {
+                $dataCreate[] = [
+                    'id' => $item['id'],
+                    'deposit_id' => $item['sgw_deposit_id'],
+                    'deposited_money' => $item['deposited_money'],
+                    'date' => $item['date_time'],
+                    'payment_method' => $item['payment_method'],
+                    'file' => $item['file'],
+                    'type' => $item['type'],
+                    'cashier_id' => $item['cashier_id'],
+                    'bill_id' => $item['bill_id'],
+                    'status' => $item['status'],
+                    'created_by' => $item['created_by'],
+                    'modified_by' => $item['modified_by'],
+                    'created' => $item['created'],
+                    'modified' => $item['modified'],
+                ];
+            }
+            foreach (array_chunk($dataCreate,1000) as $data)
+            {
+                $this->depositHistoryRepository->insert($data);
+            }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
+    }
+
+    public function migrateDataDepositRefund($page, $limit)
+    {
+        try {
+            DB::beginTransaction();
+            $response = HrmService::graphQl(DepositRefundQueries::DepositRefundListing(['page' => $page, 'limit' => $limit]));
+            $depositRefunds = $response['data']['DepositRefundListing']['data'];
+            $depositRefundIds = Arr::pluck($response['data']['DepositRefundListing']['data'], 'id');
+            $depositRefundExists = $this->depositRefundRepository->getByIds($depositRefundIds)->pluck('id')->toArray();
+            $notExists = collect($depositRefunds)->whereNotIn('id', $depositRefundExists)->whereNotNull('master_profile_id');
+            $dataCreate = [];
+            foreach ($notExists as $item) {
+                $dataCreate[] = [
+                    'id' => $item['id'],
+                    'master_profile_id' => $item['master_profile_id'],
+                    'request_money' => $item['request_money'],
+                    'status' => $item['status'],
+                    'reason' => $item['reason'],
+                    'expect_refund_date' => $item['date_expect_refund'],
+                    'created_by' => $item['created_by'],
+                    'modified_by' => $item['modified_by'],
+                    'created' => $item['created'],
+                    'modified' => $item['modified'],
+                ];
+            }
+            foreach (array_chunk($dataCreate,1000) as $data)
+            {
+                $this->depositRefundRepository->insert($data);
+            }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => []
+            ];
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return [
+                'error' => true,
+                'errorCode' => AppErrorCodes::CODE_1000
+            ];
+        }
     }
 
     public function getConfigByRule($infoUser, $infoProfile)
