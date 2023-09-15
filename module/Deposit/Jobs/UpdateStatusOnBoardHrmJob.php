@@ -42,6 +42,6 @@ class UpdateStatusOnBoardHrmJob implements ShouldQueue
         $depositService = resolve(DepositHrmService::class);
         $depositService->updateStatusOnBoard($this->data);
 
-        Log::info('End job update data deposit');
+        Log::info('End job update data onboard');
     }
 }
