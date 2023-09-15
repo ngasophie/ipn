@@ -171,7 +171,7 @@ class DepositController extends Controller
                 return response_error($result['errorCode'], $result['message'] ?? '');
             }
 
-            return $result;
+            return response_success([]);
         } catch (\Throwable $e) {
             report($e);
 
