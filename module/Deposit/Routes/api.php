@@ -42,7 +42,5 @@ Route::group([
 ], function () {
     Route::post('/payment-via-qr', 'paymentViaQR')->middleware('auth.iam_client:api_post_deposit');
     Route::get('/generate-qr', 'generateQr')->middleware('auth.iam');
-//    Route::post('/update-deposit-by-rule', 'updateDepositByRule')->middleware('auth.iam_client:api_post_deposit');
-        Route::post('/update-deposit-by-rule', 'updateDepositByRule');
-
+    Route::post('/update-deposit-by-rule', 'updateDepositByRule')->middleware('auth.iam_client:api_post_deposit');
 });

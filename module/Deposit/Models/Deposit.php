@@ -28,6 +28,18 @@ class Deposit extends Model
 
     public const DELETED = 1;
 
+    public const STUDENT = 1000000;
+    public const REFERRAL = 0;
+
+    public const OLD_STATE = 'old';
+    public const NEW_STATE = 'new';
+
+    // constants of status
+    const STATUS_LACK_DEPOSITS = 1;
+    const STATUS_ENOUGH_DEPOSITS = 2;
+    const STATUS_MISSING_DEPOSITS_REFUND = 3;
+    const STATUS_FULL_DEPOSITS_REFUND = 4;
+
     /**
      * The name of the "created at" column.
      *

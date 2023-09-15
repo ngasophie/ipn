@@ -1,6 +1,6 @@
 <?php
 
-namespace Module\Deposit\Supports\GraphqlQueries;
+namespace App\Support\GraphqlQueries;
 
 class ProfileDocumentAndPauseWorkQueries
 {
@@ -11,28 +11,28 @@ class ProfileDocumentAndPauseWorkQueries
         $masterProfileId     = $args['master_profile_id'];
         $status     = $args['status'];
         $startDate     = date(config('config.date_format'));
+        $profileDoc = $args['document_ids'];
 
         return "
         {
           ProfileDocumentListing(
             limit: $limit
             page: $page
-            master_profile_id: $masterProfileId,
-            status: $status
+            master_profile_id: $masterProfileId
+            status: \"$status\"
+            document_ids: \"$profileDoc\"
           ){
             data {
               document_id
             }
             total
             current_page
-          }
         },
-        {
           PauseWorkHistoryListing(
             limit: $limit
             page: $page
             master_profile_id: $masterProfileId
-            start_date: $startDate
+            start_date: \"$startDate\"
           ){
             data {
               type
@@ -40,17 +40,6 @@ class ProfileDocumentAndPauseWorkQueries
             total
             current_page
           }
-        },
-        {
-          Deposit(
-            master_profile_id: $masterProfileId
-            state: new
-          ){
-            id
-            status
-            refund_money
-            total_deposited_money
-          }
-        },";
+        }";
     }
 }

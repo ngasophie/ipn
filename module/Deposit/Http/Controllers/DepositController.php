@@ -134,12 +134,18 @@ class DepositController extends Controller
      *
      *          @OA\MediaType(mediaType="multipart/form-data",
      *              @OA\Schema(
-     *                  required={"master_profile_id"},
+     *                  required={"master_profile_id", "modified_by"},
      *
      *                  @OA\Property(
      *                      property="master_profile_id",
      *                      type="integer",
      *                      description="Master profile ID"
+     *                  ),
+     *
+     *                  @OA\Property(
+     *                      property="modified_by",
+     *                      type="integer",
+     *                      description="Thay đổi bởi"
      *                  ),
      *             )
      *         )
@@ -156,10 +162,11 @@ class DepositController extends Controller
     public function updateDepositByRule(Request $request)
     {
         $request->validate([
-            'master_profile_id' => 'required|integer'
+            'master_profile_id' => 'required|integer',
+            'modified_by' => 'required|integer'
         ]);
         try {
-            $result = $this->depositService->updateDepositByRule($request->master_profile_id);
+            $result = $this->depositService->updateDepositByRule($request->master_profile_id, $request->modified_by);
             if (!empty($result['error'])) {
                 return response_error($result['errorCode'], $result['message'] ?? '');
             }

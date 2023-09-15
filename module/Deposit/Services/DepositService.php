@@ -3,10 +3,13 @@
 namespace Module\Deposit\Services;
 
 use App\Models\Erp\ErpDocument;
+use App\Models\Erp\ErpMasterProfile;
+use App\Models\Erp\ErpPauseWorkHistory;
 use App\Models\Erp\ErpUser;
 use App\Services\EWallet\EWalletService;
 use App\Services\HRM\HrmService;
 use App\Support\Constants\AppErrorCodes;
+use App\Support\GraphqlQueries\ProfileDocumentAndPauseWorkQueries;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +17,9 @@ use Illuminate\Support\Str;
 use Module\Deposit\Jobs\MigrateDataDepositHistoryJob;
 use Module\Deposit\Jobs\MigrateDataDepositJob;
 use Module\Deposit\Jobs\MigrateDataDepositRefundJob;
+use Module\Deposit\Jobs\UpdateDataDepositHrmJob;
+use Module\Deposit\Jobs\UpdateStatusOnBoardHrmJob;
+use Module\Deposit\Models\Deposit;
 use Module\Deposit\Models\DepositHistory;
 use Module\Deposit\Repositories\DepositConfigRepository;
 use Module\Deposit\Repositories\DepositHistoryInfoRepository;
@@ -24,7 +30,6 @@ use Module\Deposit\Repositories\QRBankRequestRepository;
 use Module\Deposit\Supports\GraphqlQueries\DepositHistoryQueries;
 use Module\Deposit\Supports\GraphqlQueries\DepositQueries;
 use Module\Deposit\Supports\GraphqlQueries\DepositRefundQueries;
-use Module\Deposit\Supports\GraphqlQueries\ProfileDocumentAndPauseWorkQueries;
 
 class DepositService
 {
@@ -388,7 +393,7 @@ class DepositService
     {
         // Lấy cọc theo config
         $depositConfig = [];
-        foreach ($infoUser as $user)
+        foreach ($infoUser['master_profile'] as $user)
         {
             $configs = $this->depositConfigRepository->getConfigByRule([
                 'region' => $user['region'],
@@ -399,6 +404,9 @@ class DepositService
                 'work_type_id' => $user['work_type_id'],
                 'date' => date(config('config.date_format'))
             ]);
+            if ($configs->isEmpty()) {
+                continue;
+            }
 
             // Ưu tiên nếu có kho
             $config= $configs->whereNotNull('station_id')->last();
@@ -409,13 +417,13 @@ class DepositService
                 $config = $configs->whereNotNull('region')->last();
             }
             if (!$config) {
-                $config = $config->first();
+                $config = $configs->first();
             }
 
             // lấy config có mức cọc cao hơn
             if ($config['payment_money'] > ($depositConfig['payment_money'] ?? 0)) {
                 $depositConfig = [
-                    'user_id' => $user->id,
+                    'user_id' => $user['user_id'],
                     'payment_money' => $config->payment_money,
                     'receivables_at_work' => $config->receivable_at_work
                 ];
@@ -423,34 +431,207 @@ class DepositService
         }
         // Có bảo lãnh giới thiệu thì không phải đóng cọc lúc nhận việc
         $documentId = Arr::pluck($infoProfile['ProfileDocumentListing']['data'], 'document_id');
-        if (in_array(ErpDocument::BL_GIOI_THIEU, $documentId)) {
-            $depositConfig['receivables_at_work'] = 0;
+        if (in_array(ErpDocument::REFERRAL, $documentId)) {
+            $depositConfig['receivables_at_work'] = Deposit::REFERRAL;
         };
-        if (in_array(ErpDocument::THE_SINH_VIEN, $documentId)) {
-            $mainProfile =$infoUser->where('emp_profile_id', 'main_profile_id')->first();
+        if (in_array(ErpDocument::STUDENT, $documentId)) {
+            $mainProfile = $infoUser['main_profile'];
             $depositConfig = [
-                'user_id' => $mainProfile ? $mainProfile->user_id : null,
-                'payment_money' => ErpDeposit::SINH_VIEN,
-                'receivables_at_work' => ErpDeposit::SINH_VIEN
+                'user_id' => $mainProfile ? $mainProfile['id'] : null,
+                'payment_money' => Deposit::STUDENT,
+                'receivables_at_work' => Deposit::STUDENT
             ];
         }
         return $depositConfig;
     }
 
-    public function updateDepositByRule($masterProfileId)
+    public function updateAndCreateDeposit($depositConfig, $dataCreate, $modifiedBy)
+    {
+        try {
+            DB::beginTransaction();
+            $this->depositRepository->updateByCondition($dataCreate['master_profile_id'], Deposit::NEW_STATE, [
+                'payment_money' => $depositConfig['payment_money'],
+                'state' => Deposit::OLD_STATE,
+                'modified_by' => $modifiedBy
+            ]);
+
+            $result = $this->depositRepository->create($dataCreate);
+
+            DB::commit();
+
+            UpdateDataDepositHrmJob::dispatch([
+                "update_by_mp_and_state" => [
+                    'master_profile_id' => $dataCreate['master_profile_id'],
+                    'state' => Deposit::NEW_STATE,
+                    'data_update' => [
+                        'payment_money' => $depositConfig['payment_money'],
+                        'state' => Deposit::OLD_STATE,
+                        'modified_by' => $modifiedBy
+                    ]
+                ],
+                'update_or_create_deposit' => [
+                    'data_update' => [...$dataCreate, 'id' => $result->id]
+                ]
+            ]);
+
+            return true;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return false;
+        }
+
+    }
+    public function updateDeposit($currDeposit, $depositConfig, $dataUpdateOldDeposit, $modifiedBy)
+    {
+        try {
+            DB::beginTransaction();
+            $this->depositRepository->updateByCondition($currDeposit->master_profile_id, Deposit::NEW_STATE, $dataUpdateOldDeposit);
+            $this->depositRepository->update($currDeposit->id, $depositConfig);
+
+            UpdateDataDepositHrmJob::dispatch([
+                "update_by_mp_and_state" => [
+                    'master_profile_id' => $currDeposit->master_profile_id,
+                    'state' => Deposit::NEW_STATE,
+                    'data_update' => [
+                        'payment_money' => $depositConfig['payment_money'],
+                        'state' => Deposit::OLD_STATE,
+                        'modified_by' => $modifiedBy
+                    ]
+                ],
+                'update_or_create_deposit' => [
+                    'data_update' => [...$depositConfig, ...['id' => $currDeposit->id, 'modified_by' => $modifiedBy]]
+                ]
+            ]);
+
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return false;
+        }
+
+    }
+
+    public function getDataInfoUser($masterProfileId)
     {
         $hrmService = resolve(HrmService::class);
         $infoUser = $hrmService->interactWithHrm(HrmService::HRM_API['info-user-by-mp'], [
-            'master_profile_id' => $masterProfileId,
-            'status_id' => [ErpUser::STATUS_DEACTIVATE, ErpUser::STATUS_ACTIVE]
-        ])['data'] ?? [];
-        $infoProfile = HrmService::graphQl(ProfileDocumentAndPauseWorkQueries::ProfileDocumentAndPauseWork(
-            [
                 'master_profile_id' => $masterProfileId,
-                'status' => 'Đã duyệt'
-            ]
-        ))['data'] ?? [];
-        $depositConfig = $this->getConfigByRule($infoUser, $infoProfile);
+                'status_id' => [ErpUser::STATUS_LOCK, ErpUser::STATUS_ACTIVE]
+            ])['data'] ?? [];
+        $infoProfile = HrmService::graphQl(ProfileDocumentAndPauseWorkQueries::ProfileDocumentAndPauseWork(
+                [
+                    'master_profile_id' => $masterProfileId,
+                    'status' => 'Đã duyệt',
+                    'document_ids' => implode(',', [ErpDocument::STUDENT, ErpDocument::REFERRAL])
+                ]
+            ))['data'] ?? [];
+        $isWorkAgain = Arr::first($infoProfile['PauseWorkHistoryListing']['data']);
 
+        return [
+            'info_user' => $infoUser,
+            'info_profile' => $infoProfile,
+            'is_work_again' => $isWorkAgain
+        ];
+    }
+
+    public function updateDepositByRule($masterProfileId, $modifiedBy = null)
+    {
+        $dataInfoUser = $this->getDataInfoUser($masterProfileId);
+        $infoUser = $dataInfoUser['info_user'];
+        $infoProfile = $dataInfoUser['info_profile'];
+        $isWorkAgain = $dataInfoUser['is_work_again'];
+        $currDeposit = $this->depositRepository->getCurrentDeposit($masterProfileId, Deposit::NEW_STATE);
+        $depositConfig = $this->getConfigByRule($infoUser, $infoProfile);
+        // 1. Không có config cọc phù hợp => không phải đóng cọc
+        // 2. Cọc bằng 0
+        // 2.1. Nếu chưa có cọc thì không update bản ghi mới
+        // 2.2 Nếu đã có bản ghi cọc và đã đóng cọc rồi thì không update mức cọc về 0
+        if (!$depositConfig || (+$depositConfig['payment_money'] === 0 && (!$currDeposit || $currDeposit['total_deposited_money']))) {
+            // Update trạng thái đóng cọc là đã hoàn thành
+            UpdateStatusOnBoardHrmJob::dispatch([
+                "master_profile_id" => $masterProfileId,
+                "step" => "deposit",
+                "status" => "done",
+                "modified_by" => $modifiedBy ?? 1
+            ]);
+            return ['success' => true];
+        };
+        $dataCreate = [
+            'master_profile_id' => $masterProfileId,
+            'user_id' => $depositConfig['user_id'],
+            'payment_money' => $depositConfig['payment_money'],
+            'receivables_at_work' => $depositConfig['receivables_at_work'],
+            'status' => Deposit::STATUS_LACK_DEPOSITS,
+            'state' => Deposit::NEW_STATE,
+            'created_by' => $modifiedBy ?? 1,
+            "modified_by" => $modifiedBy ?? 1
+        ];
+
+        // Chưa có bản ghi cọc, hoặc đi làm lại mà đã hoàn đủ cọc thì tạo cọc mới
+        if (!$currDeposit || ($isWorkAgain && $isWorkAgain['type'] == ErpPauseWorkHistory::COMEBACK && ($currDeposit->status == Deposit::STATUS_FULL_DEPOSITS_REFUND
+                || (
+                    $currDeposit->refund_money && $currDeposit->refund_money >= $currDeposit->total_deposited_money)
+            ))) {
+            if (!$this->updateAndCreateDeposit($depositConfig, $dataCreate, $modifiedBy)) {
+                return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];
+            }
+            return ['success' => true];
+        }
+        $state = Deposit::NEW_STATE;
+        // Hoàn đủ cọc hoặc số tiền hoàn > số tiền cọc, update state từ new -> old
+        if (($currDeposit->status == Deposit::STATUS_FULL_DEPOSITS_REFUND
+            || (
+                $currDeposit->refund_money && $currDeposit->refund_money >= $currDeposit->total_deposited_money)
+        )
+        ) {
+            $state =  Deposit::OLD_STATE;
+        }
+
+        $dataUpdateOldDeposit = [
+            'state' => $state,
+            'modified_by' => $modifiedBy ?? 1
+        ];
+        $totalRefundMoney = $currDeposit->refund_money;
+        $totalDepositMoney = $currDeposit->total_deposited_money;
+        if ($infoUser['master_profile'][0]['master_profile_status'] == ErpMasterProfile::DISABLE_STATUS) {
+            if ($totalRefundMoney >= $totalDepositMoney) {
+                $depositConfig['status'] = Deposit::STATUS_FULL_DEPOSITS_REFUND; //Hoàn trả đủ
+            } else {
+                $depositConfig['status'] = Deposit::STATUS_MISSING_DEPOSITS_REFUND; //Hoàn trả thiếu
+            }
+        } else {
+            if (($totalDepositMoney - $totalRefundMoney) >= $depositConfig['payment_money'] || $depositConfig['payment_money'] == 0) {
+                $depositConfig['status'] = Deposit::STATUS_ENOUGH_DEPOSITS; //Đủ cọc
+            } else {
+                $depositConfig['status'] = Deposit::STATUS_LACK_DEPOSITS; //Thiếu cọc
+            }
+        }
+
+        if ($isWorkAgain && $isWorkAgain['type'] == ErpPauseWorkHistory::COMEBACK)
+        {
+            $dataUpdateOldDeposit['payment_money'] = $depositConfig['payment_money'];
+            if (($totalDepositMoney - $totalRefundMoney) >= $depositConfig['payment_money'] || $depositConfig['payment_money'] == 0) {
+                $dataUpdateOldDeposit['status'] = $depositConfig['status'] = 2; //Đủ cọc
+            } else {
+                $dataUpdateOldDeposit['status']  = $depositConfig['status'] = 1; //Thiếu cọc
+            }
+        }
+
+        if (
+            $isWorkAgain
+            && in_array($isWorkAgain['type'], [ErpPauseWorkHistory::ARBITRARITY_QUIT, ErpPauseWorkHistory::NORMAL_QUIT, ErpPauseWorkHistory::FIRED])
+        ) {
+            return ['success' => true];
+        }
+        if (!$this->updateDeposit($currDeposit, $depositConfig, $dataUpdateOldDeposit, $modifiedBy)) {
+            return ['success' => false, 'error' => true, 'errorCode' => AppErrorCodes::CODE_1000];
+        }
+        return ['success' => true];
     }
 }

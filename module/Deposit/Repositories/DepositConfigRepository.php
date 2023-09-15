@@ -120,7 +120,7 @@ class DepositConfigRepository extends BaseRepository
             ->leftjoin('region_deposit_configs', 'region_deposit_configs.deposit_config_id', 'deposit_configs.id')
             ->where('payment_money', '>=', 0)
             ->where('department_id', $conditions['department_id'])
-            ->where('position_deposit_configs.position_id', $conditions['position_ids'])
+            ->where('position_deposit_configs.position_id', $conditions['position_id'])
             ->where('work_type_deposit_configs.work_type_id', $conditions['work_type_id'])
             ->where(function($query) use ($conditions) {
                 $query->where('region_deposit_configs.region', $conditions['region'])->orWhereNull('region');

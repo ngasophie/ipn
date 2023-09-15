@@ -16,7 +16,17 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
             'end_point' => '/erp/user/get-info-by-mp',
             'auth' => 'erp:user.read-direct',
             'method' => 'GET'
-        ]
+        ],
+        'update-status-on-board' => [
+            'end_point' => '/erp/staff-on-board/update-status',
+            'auth' => 'erp:hrm.staff-on-board.write',
+            'method' => 'POST'
+        ],
+        'update-deposit-by-rule' => [
+            'end_point' => '/erp/deposit/update-deposit-by-rule',
+            'auth' => 'erp:hrm.deposit.write',
+            'method' => 'POST'
+        ],
     ];
 
     public function getListDocument()
@@ -225,7 +235,8 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
         try {
             $host     = config('services.hrm-api.domain');
             $url      = $host . $api['end_point'];
-            $request = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']));
+            $request = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']))->timeout(self::$TIMEOUT_LIMIT)
+                ->retry(self::$RETRY_LIMIT, 1000, throw: false);
             $response = match ($api['method']) {
                 'GET' => $request->get($url, $params),
                 'POST' => $request->post($url, $params),
