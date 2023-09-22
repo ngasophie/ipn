@@ -26,7 +26,10 @@
         "web-token/jwt-signature": "3.2.7",
         "web-token/jwt-signature-algorithm-ecdsa": "3.2.7",
         "web-token/jwt-signature-algorithm-hmac": "3.2.7",
-        "ext-pdo": "*"
+        "ext-pdo": "*",
+        "ext-rdkafka": "*",
+        "flix-tech/avro-php": "5.0.0",
+        "flix-tech/confluent-schema-registry-api": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
