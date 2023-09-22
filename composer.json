@@ -30,7 +30,6 @@
         "ext-rdkafka": "*",
         "flix-tech/avro-php": "5.0.0",
         "flix-tech/confluent-schema-registry-api": "*",
-        "ext-http": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
