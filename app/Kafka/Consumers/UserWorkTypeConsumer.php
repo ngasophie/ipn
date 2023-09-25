@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 class UserWorkTypeConsumer extends KafkaConsumer
 {
     public $connection  = 'erp';
-    public $groupId     = 'hrm-policy-user-work-type';
+    public $groupId     = '';
     public $topicNames  = [];
     public $avroSubject = '';
     public $avroVersion = 1;
