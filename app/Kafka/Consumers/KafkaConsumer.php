@@ -16,7 +16,7 @@ abstract class KafkaConsumer
     public $avroSchema = '';
     public $avroId;
     public $config     = [
-        'auto.offset.reset'    => 'latest',
+        'auto.offset.reset'    => 'earliest',
         'enable.partition.eof' => 'true',
     ];
     public $consumer;
