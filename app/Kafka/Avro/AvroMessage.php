@@ -9,6 +9,7 @@ class AvroMessage
         try {
             $io = new \AvroStringIO();
             $io->write(pack('C', 0)); // magic byte - subject version
+            $io->write(pack('N', $id));
             $encoder = new \AvroIOBinaryEncoder($io);
             $writer  = new \AvroIODatumWriter($schema);
             $writer->write($data, $encoder);
@@ -24,8 +25,7 @@ class AvroMessage
     public static function decode($data, $schema, $id): array|string|null
     {
         try {
-            $schema = \AvroSchema::parse($schema);
-            $datumReader  = new \AvroIODatumReader($schema);
+            $datumReader  = new \AvroIODatumReader($schema, $schema);
             $io           = new \AvroStringIO($data);
             $io->write(pack('C', 0)); // magic byte - subject version
             $io->write(pack('N', $id));

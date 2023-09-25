@@ -15,7 +15,8 @@ class UserConsumer extends KafkaConsumer
     public function __construct()
     {
         $this->topicNames = explode(',', env('USER_TOPIC', []));
-        $this->avroSubject = env('USER_SCHEMA_AVRO', []);
+        $this->avroSubject = env('USER_SCHEMA_AVRO', '');
+        $this->groupId =  env('USER_CONSUMER_GROUP', '');
         parent::__construct();
     }
     public function processMessage($payload)

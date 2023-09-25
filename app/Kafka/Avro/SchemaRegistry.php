@@ -36,7 +36,16 @@ class SchemaRegistry
         try {
             $this->url = "{$this->domain}/subjects/{$subjectName}/versions/$version";
             $response  = $this->request->get($this->url);
-            return $this->handleException($response) ? json_decode($response->body(), true) : [];
+
+            $response = $this->handleException($response) ? json_decode($response->body(), true) : [];
+            if (empty($response['id'])) {
+                return [];
+            }
+
+            return [
+                'id'     => $response['id'],
+                'schema' => \AvroSchema::parse($response['schema']),
+            ];
         } catch (\Throwable $e) {
             report($e);
 
