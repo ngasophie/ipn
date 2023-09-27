@@ -8,18 +8,10 @@ use Module\Common\Services\AddressService;
 
 class AddressConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_address_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.addresses'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.addresses-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('ADDRESS_TOPIC', []));
-        $this->avroSubject = env('ADDRESS_SCHEMA_AVRO', []);
-        $this->groupId     =  env('ADDRESS_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

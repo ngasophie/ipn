@@ -8,18 +8,10 @@ use Module\Common\Services\UserWorkTypeService;
 
 class UserWorkTypeConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_user_work_types_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.users_work_types'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.users_work_types-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('USER_WORK_TYPE_TOPIC', []));
-        $this->avroSubject = env('USER_WORK_TYPE_SCHEMA_AVRO', []);
-        $this->groupId     =  env('USER_WORK_TYPE_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

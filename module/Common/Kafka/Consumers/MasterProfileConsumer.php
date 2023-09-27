@@ -8,18 +8,10 @@ use Module\Common\Services\MasterProfileService;
 
 class MasterProfileConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_master_profiles_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.master_profiles'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.master_profiles-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('MASTER_PROFILE_TOPIC', []));
-        $this->avroSubject = env('MASTER_PROFILE_SCHEMA_AVRO', []);
-        $this->groupId     =  env('MASTER_PROFILE_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

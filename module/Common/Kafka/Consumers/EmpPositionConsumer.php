@@ -8,18 +8,10 @@ use Module\Common\Services\EmpPositionService;
 
 class EmpPositionConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_emp_positions_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.emp_positions'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.emp_positions-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('EMP_POSITION_TOPIC', []));
-        $this->avroSubject = env('EMP_POSITION_SCHEMA_AVRO', []);
-        $this->groupId     =  env('EMP_POSITION_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

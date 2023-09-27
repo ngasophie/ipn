@@ -8,18 +8,10 @@ use Module\Common\Services\EmpProfileService;
 
 class EmpProfileConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_emp_profiles_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.emp_profiles'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.emp_profiles-value';
     public $avroVersion = 2;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('EMP_PROFILE_TOPIC', []));
-        $this->avroSubject = env('EMP_PROFILE_SCHEMA_AVRO', []);
-        $this->groupId     =  env('EMP_PROFILE_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

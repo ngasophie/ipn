@@ -8,18 +8,10 @@ use Module\Common\Services\EmpDepartmentService;
 
 class EmpDepartmentConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_emp_departments_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.emp_departments'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.emp_departments-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('EMP_DEPARTMENT_TOPIC', []));
-        $this->avroSubject = env('EMP_DEPARTMENT_SCHEMA_AVRO', []);
-        $this->groupId     =  env('EMP_DEPARTMENT_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

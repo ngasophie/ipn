@@ -8,18 +8,10 @@ use Module\Common\Services\StationService;
 
 class StationConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_stations_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.stations'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.stations-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('STATION_TOPIC', []));
-        $this->avroSubject = env('STATION_SCHEMA_AVRO', []);
-        $this->groupId     =  env('STATION_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {

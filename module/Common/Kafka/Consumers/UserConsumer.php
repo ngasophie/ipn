@@ -8,18 +8,10 @@ use Module\Common\Services\UserService;
 
 class UserConsumer extends KafkaConsumer
 {
-    public $groupId     = '';
-    public $topicNames  = [];
-    public $avroSubject = '';
+    public $groupId     = 'hrm_policy_users_consumer';
+    public $topicNames  = ['ghtk_avro_operations.ghtk.users'];
+    public $avroSubject = 'ghtk_avro_operations.ghtk.users-value';
     public $avroVersion = 1;
-
-    public function __construct()
-    {
-        $this->topicNames  = explode(',', env('USER_TOPIC', []));
-        $this->avroSubject = env('USER_SCHEMA_AVRO', '');
-        $this->groupId     =  env('USER_CONSUMER_GROUP', '');
-        parent::__construct();
-    }
 
     public function processMessage($payload)
     {
