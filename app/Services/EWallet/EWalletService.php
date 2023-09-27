@@ -13,9 +13,9 @@ class EWalletService extends ExternalService
     public function generateQR($data)
     {
         try {
-            $host = config('services.eWallet.domain');
+            $host     = config('services.eWallet.domain');
             $endpoint = '/api/qr-bank/deposit';
-            $url = $host . $endpoint;
+            $url      = $host . $endpoint;
 
             $response = Http::withToken(GhtkIdAuthService::authenticateErp('eWallet'))
                 ->timeout(self::$TIMEOUT_LIMIT)->post($url, $data);
@@ -26,5 +26,4 @@ class EWalletService extends ExternalService
             return static::handleException($e);
         }
     }
-
 }

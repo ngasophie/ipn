@@ -14,5 +14,4 @@ class DepositHistoryInfo extends Model
     ];
 
     protected $table = 'deposit_history_infos';
-
 }

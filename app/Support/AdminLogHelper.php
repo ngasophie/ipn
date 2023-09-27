@@ -2,9 +2,9 @@
 
 namespace App\Support;
 
+use App\Jobs\ActivityLogsJob;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
-use App\Jobs\ActivityLogsJob;
 
 class AdminLogHelper
 {

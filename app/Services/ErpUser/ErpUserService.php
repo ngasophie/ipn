@@ -3,7 +3,6 @@
 namespace App\Services\ErpUser;
 
 use App\Models\Erp\ErpUser;
-use App\Repositories\ErpUser\ErpUserRepository;
 use App\Services\HRM\HrmService;
 use App\Support\GraphqlQueries\UserQueries;
 use Carbon\CarbonInterval;
@@ -101,32 +100,5 @@ class ErpUserService implements \App\Contracts\ErpUserService
 
             return !empty($userInfo) ? $this->createErpUserInstance($userInfo) : null;
         });
-    }
-
-    public function handleDataUser($data)
-    {
-        $dateTime = config('config.datetime_format');
-        $userRepo = resolve(ErpUserRepository::class);
-        if (empty($data['after'])) {
-            $userRepo->delete($data['before']['id']);
-
-            return true;
-        }
-        if (empty($data['before'])) {
-            $exist = $userRepo->find($data['after']['id']);
-            if (!$exist) {
-                $userRepo->create($data['after']);
-            }
-
-            return true;
-        }
-        $data['after']['birthday'] = is_int($data['after']['birthday']) ? date($dateTime, $data['after']['birthday'] / 1000) : $data['after']['birthday'];
-        $data['after']['last_changed_pw'] = is_int($data['after']['last_changed_pw']) ?  date($dateTime, $data['after']['last_changed_pw']/ 1000) : $data['after']['last_changed_pw'];
-        $data['after']['created'] = is_int($data['after']['created']) ?  date($dateTime, $data['after']['created']/ 1000) : $data['after']['created'];
-        $data['after']['modified'] = is_int($data['after']['modified']) ?  date($dateTime, $data['after']['modified']/ 1000) : $data['after']['modified'];
-
-        $userRepo->update($data['after']['id'], $data['after']);
-
-        return true;
     }
 }

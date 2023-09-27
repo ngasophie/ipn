@@ -29,5 +29,4 @@ class StationDepositConfig extends Model
      * @var string
      */
     public const UPDATED_AT = 'modified';
-
 }

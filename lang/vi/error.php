@@ -31,6 +31,5 @@ return [
     AppErrorCodes::CODE_4007 => 'Vị trí không hợp lệ.',
     AppErrorCodes::CODE_4008 => 'Loại hình làm việc không hợp lệ.',
     AppErrorCodes::CODE_4009 => 'Thành phố làm việc không hợp lệ.',
-    AppErrorCodes::CODE_4010 => 'Kho làm việc không hợp lệ.'
-
+    AppErrorCodes::CODE_4010 => 'Kho làm việc không hợp lệ.',
 ];

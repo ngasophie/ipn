@@ -13,10 +13,12 @@ use Module\Deposit\Services\DepositConfigService;
 class DepositConfigController extends Controller
 {
     protected $depositConfigService;
+
     public function __construct(DepositConfigService $depositConfigService)
     {
         $this->depositConfigService    = $depositConfigService;
     }
+
     /**
      * @OA\Post(
      *     path="deposit-config/migrate-data",
@@ -85,6 +87,7 @@ class DepositConfigController extends Controller
      *         description="Kho",
      *         in="query",
      *         name="station_ids[]",
+     *
      *         @OA\Schema(
      *           type="array",
      *
@@ -96,38 +99,47 @@ class DepositConfigController extends Controller
      *         description="Bộ phận",
      *         in="query",
      *         name="department_id",
+     *
      *         @OA\Schema(type="integer"),
      *     ),
+     *
      *     @OA\Parameter(
      *         description="Vị tri",
      *         in="query",
      *         name="position_ids[]",
+     *
      *         @OA\Schema(
      *           type="array",
      *
      *           @OA\Items(type="integer")
      *         )
      *     ),
+     *
      *     @OA\Parameter(
      *         description="Loại hình làm việc",
      *         in="query",
      *         name="work_type_ids[]",
+     *
      *         @OA\Schema(
      *           type="array",
      *
      *           @OA\Items(type="integer")
      *         )
      *     ),
+     *
      *     @OA\Parameter(
      *         description="Page",
      *         in="query",
      *         name="page",
+     *
      *         @OA\Schema(type="integer"),
      *     ),
+     *
      *     @OA\Parameter(
      *         description="Limit",
      *         in="query",
      *         name="limit",
+     *
      *         @OA\Schema(type="integer"),
      *     ),
      *
@@ -152,7 +164,7 @@ class DepositConfigController extends Controller
                 'position_ids',
                 'work_type_ids',
                 'page',
-                'limit'
+                'limit',
             ]));
             if (!empty($result['error'])) {
                 return response_error($result['errorCode']);
@@ -185,7 +197,6 @@ class DepositConfigController extends Controller
      *                      type="integer",
      *                      description="Id config"
      *                  ),
-     *
      *                  @OA\Property(
      *                      property="department_id",
      *                      type="integer",
@@ -195,14 +206,18 @@ class DepositConfigController extends Controller
      *                      property="position_ids",
      *                      type="array",
      *                      description="Id vị trí",
+     *
      *                      @OA\Items(type="integer")
      *                  ),
+     *
      *                  @OA\Property(
      *                      property="work_type_ids",
      *                      type="array",
      *                      description="Id hình thức làm việc",
+     *
      *                      @OA\Items(type="integer")
      *                  ),
+     *
      *                  @OA\Property(
      *                      property="from",
      *                      type="date",
@@ -232,12 +247,15 @@ class DepositConfigController extends Controller
      *                      property="province_ids",
      *                      type="array",
      *                      description="Thành phố",
+     *
      *                      @OA\Items(type="integer")
      *                  ),
+     *
      *                  @OA\Property(
      *                      property="station_ids",
      *                      type="array",
      *                      description="Kho",
+     *
      *                      @OA\Items(type="integer")
      *                  ),
      *             )
@@ -268,7 +286,7 @@ class DepositConfigController extends Controller
                 'receivable_at_work',
                 'province_ids',
                 'region',
-                'station_ids'
+                'station_ids',
             ]));
             if (!empty($result['error'])) {
                 return response_error($result['errorCode'], $result['message'] ?? '');
@@ -317,7 +335,7 @@ class DepositConfigController extends Controller
     public function deleteConfig(Request $request)
     {
         $request->validate([
-            'id' => 'integer'
+            'id' => 'integer',
         ]);
         Auth::user()->canPer('deposit-config.delete');
         try {
@@ -340,6 +358,7 @@ class DepositConfigController extends Controller
      *     path="/deposit-config/export-config",
      *     tags={"DepositConfig"},
      *     summary="API xuất danh sách config cọc",
+     *
      *     @OA\Response(
      *          response=200,
      *          description="Successful",
@@ -358,7 +377,6 @@ class DepositConfigController extends Controller
             }
 
             return $result;
-
         } catch (\Throwable $e) {
             report($e);
 

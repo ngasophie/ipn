@@ -25,9 +25,9 @@ class DepositHistoryRequest extends FormRequest
     {
         return [
             'ref_bank_id'         => 'required|string',
-            'user_id'           => 'required|integer',
-            'deposited_money'   => 'required|integer|gt:0',
-            'bill_id'         => 'required|integer',
+            'user_id'             => 'required|integer',
+            'deposited_money'     => 'required|integer|gt:0',
+            'bill_id'             => 'required|integer',
         ];
     }
 }

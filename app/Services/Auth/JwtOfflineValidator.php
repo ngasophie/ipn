@@ -31,7 +31,6 @@ class JwtOfflineValidator
     private HeaderCheckerManager $_headerChecker;
     private const CACHE_IAM_KEY = 'cache_get_list_iam_key';
 
-
     private const TIMEOUT_LIMIT = 15;
     protected JWT $_jws;
     protected JWSLoader $_loader;
@@ -61,8 +60,6 @@ class JwtOfflineValidator
     }
 
     /**
-     * @param mixed $aud
-     *
      * @throws \Exception
      */
     public function __construct($aud = 'auth')

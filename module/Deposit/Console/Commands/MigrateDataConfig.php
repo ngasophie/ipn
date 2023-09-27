@@ -27,4 +27,3 @@ class MigrateDataConfig extends Command
         $migrateDataJob->handle();
     }
 }
-

@@ -2,7 +2,16 @@
 
 namespace Module\Deposit\Providers;
 
+use App\Console\Commands\Kafka\UserWorkTypeConsumeCommand;
 use Illuminate\Support\ServiceProvider;
+use Module\Common\Console\Commands\AddressConsumerCommand;
+use Module\Common\Console\Commands\EmpDepartmentConsumerCommand;
+use Module\Common\Console\Commands\EmpPositionConsumerCommand;
+use Module\Common\Console\Commands\EmpProfileConsumerCommand;
+use Module\Common\Console\Commands\MasterProfileConsumerCommand;
+use Module\Common\Console\Commands\StationConsumerCommand;
+use Module\Common\Console\Commands\UserConsumerCommand;
+use Module\Common\Console\Commands\WorkTypeConsumerCommand;
 use Module\Deposit\Console\Commands\MigrateDataConfig;
 
 class ConsoleServiceProvider extends ServiceProvider
@@ -14,6 +23,15 @@ class ConsoleServiceProvider extends ServiceProvider
      */
     protected $commands = [
         MigrateDataConfig::class,
+        AddressConsumerCommand::class,
+        EmpDepartmentConsumerCommand::class,
+        EmpPositionConsumerCommand::class,
+        EmpProfileConsumerCommand::class,
+        MasterProfileConsumerCommand::class,
+        StationConsumerCommand::class,
+        UserConsumerCommand::class,
+        UserWorkTypeConsumeCommand::class,
+        WorkTypeConsumerCommand::class,
     ];
 
     /**

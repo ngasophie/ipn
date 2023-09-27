@@ -3,26 +3,25 @@
 namespace App\Repositories\ErpUser;
 
 use App\Models\Erp\ErpUser;
-use App\Repositories\Base\BaseRepository;
 use App\Support\Traits\BasicFetchQueriesTrait;
 
-class ErpUserRepository extends BaseRepository
+class ErpUserRepository
 {
     use BasicFetchQueriesTrait;
 
     protected $user;
 
-    public function getModelClass()
+    public function __construct(ErpUser $user)
     {
-        return ErpUser::class;
+        $this->user  = $user;
+        $this->model = &$this->user;
     }
+
     /**
-     * @param mixed $username
-     *
      * @return null|ErpUser
      */
     public function findByUsername($username, array $columns = ['*'])
     {
-        return $this->_model->findBy('username', $username, $columns);
+        return $this->findBy('username', $username, $columns);
     }
 }

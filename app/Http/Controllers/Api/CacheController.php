@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Rules\DatetimeIntervalRule;
 use App\Services\Cache\CacheService;
 use Illuminate\Http\Request;
 
@@ -226,4 +225,3 @@ class CacheController extends Controller
         }
     }
 }
-

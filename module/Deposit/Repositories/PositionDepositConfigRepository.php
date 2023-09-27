@@ -24,5 +24,4 @@ class PositionDepositConfigRepository extends BaseRepository
             ->where('position_id', $positionId)
             ->first();
     }
-
 }

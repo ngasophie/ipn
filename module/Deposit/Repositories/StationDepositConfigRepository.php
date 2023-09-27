@@ -18,7 +18,7 @@ class StationDepositConfigRepository extends BaseRepository
             ->delete();
     }
 
-    public function getByDepositId($depositId, $provinceConfigId,  $stationId)
+    public function getByDepositId($depositId, $provinceConfigId, $stationId)
     {
         return $this->_model->where('deposit_config_id', $depositId)
             ->where('station_id', $stationId)

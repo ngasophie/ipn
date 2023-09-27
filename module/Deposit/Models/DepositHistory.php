@@ -20,6 +20,4 @@ class DepositHistory extends Model
     public const STATUS_ACCOUNTANT_CONFIRM               = 'accountant_confirm';
     public const STATUS_ACCOUNTANT_REFUSE                = 'accountant_refuse';
     public const STATUS_DELETED                          = 'deleted';
-
-
 }

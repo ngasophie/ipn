@@ -700,3 +700,39 @@ if (!function_exists('fetchGraphQl')) {
         return $response->json();
     }
 }
+
+if (!function_exists('timestamp_ms_utc')) {
+    /*
+    ** Convert timestamp to date UTC+0.
+    *
+    ** @param string $format
+    ** @param int $timestamp
+    *
+    ** @return string
+    **/
+
+    function timestamp_ms_utc($timestamp = null, $format = 'Y-m-d H:i:s')
+    {
+        $date = \Illuminate\Support\Carbon::createFromTimestampMsUTC($timestamp);
+
+        return $date->format($format);
+    }
+}
+
+if (!function_exists('timestamp_utc')) {
+    /*
+    ** Convert timestamp to date UTC+0.
+    *
+    ** @param string $format
+    ** @param int $timestamp
+    *
+    ** @return string
+    **/
+
+    function timestamp_utc($days = null, $format = 'Y-m-d')
+    {
+        $datetime = \Illuminate\Support\Carbon::createFromTimestamp(0)->addDays($days);
+
+        return $datetime->format($format);
+    }
+}

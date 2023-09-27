@@ -29,8 +29,8 @@ class AuthService
 
     public const SCOPES                       = [
         'api_post_deposit' => [
-            'erp:hrm-policy.deposit.write'
-        ]
+            'erp:hrm-policy.deposit.write',
+        ],
     ];
 
     public const CALL_ID_API_TIMEOUT          = 10;
@@ -105,8 +105,6 @@ class AuthService
     /**
      * Chỉ dùng cho app login.
      *
-     * @param mixed $data
-     *
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      */
@@ -173,8 +171,6 @@ class AuthService
     }
 
     /**
-     * @param mixed $username
-     *
      * @return bool
      */
     public function loginByUsername($username)

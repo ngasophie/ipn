@@ -17,7 +17,7 @@ class SchemaRegistry
         $username       = $config['username'];
         $password       = $config['password'];
         $this->domain   = $config['domain'];
-        $this->request = Http::withBasicAuth($username, $password)->timeout(30);
+        $this->request  = Http::withBasicAuth($username, $password)->timeout(30);
     }
 
     private function handleException($response): bool

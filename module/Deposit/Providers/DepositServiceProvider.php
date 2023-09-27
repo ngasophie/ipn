@@ -3,17 +3,16 @@
 namespace Module\Deposit\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Database\Eloquent\Factory;
 
 class DepositServiceProvider extends ServiceProvider
 {
     /**
-     * @var string $moduleName
+     * @var string
      */
     protected $moduleName = 'Deposit';
 
     /**
-     * @var string $moduleNameLower
+     * @var string
      */
     protected $moduleNameLower = 'deposit';
 
@@ -48,8 +47,9 @@ class DepositServiceProvider extends ServiceProvider
     /**
      * Boot the application events.
      *
-     * @return void
      * @throws \Throwable
+     *
+     * @return void
      */
     public function boot()
     {
@@ -145,7 +145,7 @@ class DepositServiceProvider extends ServiceProvider
         $sourcePath = module_path($this->moduleName, 'Resources/views');
 
         $this->publishes([
-            $sourcePath => $viewPath
+            $sourcePath => $viewPath,
         ], ['views', $this->moduleNameLower . '-module-views']);
 
         $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->moduleNameLower);
@@ -177,6 +177,7 @@ class DepositServiceProvider extends ServiceProvider
                 $paths[] = $path . '/modules/' . $this->moduleNameLower;
             }
         }
+
         return $paths;
     }
 }

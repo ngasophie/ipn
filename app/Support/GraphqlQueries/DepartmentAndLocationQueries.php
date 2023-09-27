@@ -6,14 +6,14 @@ class DepartmentAndLocationQueries
 {
     public static function queryDepartmentAndLocationQueries($args = [])
     {
-        $page      = !empty($args['page']) ? $args['page'] : 1;
-        $limit     = !empty($args['limit']) ? $args['limit'] : 1000;
+        $page         = !empty($args['page']) ? $args['page'] : 1;
+        $limit        = !empty($args['limit']) ? $args['limit'] : 1000;
         $departmentId = $args['department_id'];
-        $positionIds = $args['position_ids'];
-        $workTypeIds = $args['work_type_ids'];
-        $region = $args['region'] ?? "";
-        $provinceIds = $args['province_ids'] ?? "";
-        $stationIds = $args['station_ids'] ?? "";
+        $positionIds  = $args['position_ids'];
+        $workTypeIds  = $args['work_type_ids'];
+        $region       = $args['region'] ?? '';
+        $provinceIds  = $args['province_ids'] ?? '';
+        $stationIds   = $args['station_ids'] ?? '';
 
         return "
         {
@@ -67,16 +67,17 @@ class DepartmentAndLocationQueries
           },
         }";
     }
+
     public static function queryDepartmentAndLocationInfoQueries($args = [])
     {
-        $page      = !empty($args['page']) ? $args['page'] : 1;
-        $limit     = !empty($args['limit']) ? $args['limit'] : 1000;
+        $page          = !empty($args['page']) ? $args['page'] : 1;
+        $limit         = !empty($args['limit']) ? $args['limit'] : 1000;
         $departmentIds = $args['department_ids'];
-        $positionIds = $args['position_ids'];
-        $workTypeIds = $args['work_type_ids'];
-        $region = $args['region'] ?? "";
-        $provinceIds = $args['province_ids'] ?? "";
-        $stationIds = $args['station_ids'] ?? "";
+        $positionIds   = $args['position_ids'];
+        $workTypeIds   = $args['work_type_ids'];
+        $region        = $args['region'] ?? '';
+        $provinceIds   = $args['province_ids'] ?? '';
+        $stationIds    = $args['station_ids'] ?? '';
 
         return "
         {

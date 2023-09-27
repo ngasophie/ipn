@@ -29,5 +29,4 @@ class WorkTypeDepositConfig extends Model
      * @var string
      */
     public const UPDATED_AT = 'modified';
-
 }

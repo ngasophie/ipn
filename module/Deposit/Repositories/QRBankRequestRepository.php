@@ -3,7 +3,6 @@
 namespace Module\Deposit\Repositories;
 
 use App\Repositories\Base\BaseRepository;
-use Module\Deposit\Models\DepositHistoryInfo;
 use Module\Deposit\Models\QRBankRequest;
 
 class QRBankRequestRepository extends BaseRepository

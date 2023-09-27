@@ -31,12 +31,7 @@ class CacheService
         return false;
     }
 
-    /**
-     * @param array|string $keys
-     * @param null|array|string $tags
-     * @return array
-     */
-    public function getCache(array|string $keys, array|string|null $tags = null): array
+    public function getCache(array|string $keys, array|string $tags = null): array
     {
         if (!empty($tags)) {
             $data = $this->cache->tags(\Arr::wrap($tags))->many(\Arr::wrap($keys));
@@ -46,7 +41,7 @@ class CacheService
 
         return [
             'success' => !empty($data),
-            'data'   => $data,
+            'data'    => $data,
         ];
     }
 
@@ -56,10 +51,9 @@ class CacheService
      * @param null|int $ttl time to life of cache (second)
      * @param null|array|string $tags cache tags
      *
-     * @return bool|null
      * @see https://php.net/manual/en/dateinterval.createfromdatestring.php
      */
-    public function setCache(string $key, $value, int|null $ttl = null, array|string|null $tags = null): ?bool
+    public function setCache(string $key, $value, int $ttl = null, array|string $tags = null): ?bool
     {
         if (!empty($tags)) {
             return $this->cache->tags(\Arr::wrap($tags))->put($key, $value, $ttl);

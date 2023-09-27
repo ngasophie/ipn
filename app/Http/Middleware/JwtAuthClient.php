@@ -13,8 +13,6 @@ class JwtAuthClient
      *
      * @param \Illuminate\Http\Request $request
      * @param null|mixed               $scopeTag
-     *
-     * @return mixed
      */
     public function handle($request, \Closure $next, $scopeTag = null)
     {

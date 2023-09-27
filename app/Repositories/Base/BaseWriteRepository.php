@@ -24,8 +24,6 @@ abstract class BaseWriteRepository implements IBaseWriteRepository
 
     /**
      * Get model.
-     *
-     * @return mixed
      */
     abstract public function getModel();
 

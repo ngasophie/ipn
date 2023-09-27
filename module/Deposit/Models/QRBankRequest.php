@@ -12,5 +12,4 @@ class QRBankRequest extends Model
     ];
 
     protected $table = 'qr_bank_requests';
-
 }

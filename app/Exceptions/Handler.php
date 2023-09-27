@@ -4,7 +4,6 @@ namespace App\Exceptions;
 
 use App\Jobs\GchatSendMessageJob;
 use App\Support\Constants\AppErrorCodes;
-use App\Support\Constants\HttpStatusCode;
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;

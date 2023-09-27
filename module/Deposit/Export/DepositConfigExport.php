@@ -12,7 +12,6 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class DepositConfigExport implements FromCollection, WithMapping, WithHeadings, ShouldAutoSize
 {
-
     use Exportable;
 
     public function collection()
@@ -21,6 +20,7 @@ class DepositConfigExport implements FromCollection, WithMapping, WithHeadings, 
 
         return $depositConfigService->convertDataConfig();
     }
+
     public function headings(): array
     {
         return [
@@ -80,5 +80,4 @@ class DepositConfigExport implements FromCollection, WithMapping, WithHeadings, 
     {
         return 'Danh sách config cọc';
     }
-
 }

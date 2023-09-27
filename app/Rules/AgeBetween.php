@@ -13,9 +13,6 @@ class AgeBetween implements Rule
     /**
      * Create a new rule instance.
      *
-     * @param mixed $ageMin
-     * @param mixed $ageMax
-     *
      * @return void
      */
     public function __construct($ageMin, $ageMax)
@@ -28,7 +25,6 @@ class AgeBetween implements Rule
      * Determine if the validation rule passes.
      *
      * @param  string  $attribute
-     * @param mixed $value
      *
      * @return bool
      */

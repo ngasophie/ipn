@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 abstract class KafkaConsumer
 {
-    public $connection;
+    public $connection  = 'kafka_bigdata';
     public $topicNames  = [];
     public $groupId     = '';
     public $avroSubject = '';
@@ -16,7 +16,7 @@ abstract class KafkaConsumer
     public $avroSchema = '';
     public $avroId;
     public $config     = [
-        'auto.offset.reset'    => 'earliest',
+        //        'auto.offset.reset'    => 'earliest',
         'enable.partition.eof' => 'true',
     ];
     public $consumer;
@@ -47,7 +47,7 @@ abstract class KafkaConsumer
                 throw new \Exception('avro schema version not found.');
             }
             $this->avroSchema = $schema['schema'];
-            $this->avroId = $schema['id'];
+            $this->avroId     = $schema['id'];
         }
 
         $consumerConf     = new \RdKafka\Conf();

@@ -31,5 +31,3 @@ Route::middleware(['enable_query_log', 'auth.iam'])->group(function () {
 Route::get('/ping', function () {
     return 'pong';
 });
-
-

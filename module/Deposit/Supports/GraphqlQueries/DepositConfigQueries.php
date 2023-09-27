@@ -6,8 +6,8 @@ class DepositConfigQueries
 {
     public static function DepositConfigListing(array $args): string
     {
-        $page  = $args['page'] ?? 1;
-        $limit = $args['limit'] ?? 10000;
+        $page   = $args['page'] ?? 1;
+        $limit  = $args['limit'] ?? 10000;
         $status = $args['status'] ?? null;
 
         return "{

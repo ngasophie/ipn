@@ -16,11 +16,6 @@ trait ReadRepositoryTrait
 
     /**
      * Get one.
-     *
-     * @param mixed $id
-     * @param mixed $columns
-     *
-     * @return mixed
      */
     public function find($id, $columns = ['*'])
     {
@@ -47,9 +42,6 @@ trait ReadRepositoryTrait
      * Get list.
      *
      * @param array $options
-     * @param mixed $columns
-     *
-     * @return mixed
      */
     public function get($options = [], $columns = ['*'])
     {
@@ -60,7 +52,6 @@ trait ReadRepositoryTrait
      * Get first.
      *
      * @param array $options
-     * @param mixed $columns
      */
     public function first($options = [], $columns = ['*'])
     {
@@ -69,10 +60,6 @@ trait ReadRepositoryTrait
 
     /**
      * Query paginate.
-     *
-     * @param mixed $query
-     *
-     * @return mixed
      */
     public function queryPaginate($query, int $page = 1, int $limit = 20)
     {
@@ -87,9 +74,6 @@ trait ReadRepositoryTrait
      *
      * @param int   $page
      * @param int   $limit
-     * @param mixed $query
-     *
-     * @return mixed
      */
     public function paginatedQuery($query, $page = 1, $limit = 20)
     {
@@ -102,7 +86,6 @@ trait ReadRepositoryTrait
      * @param int   $page
      * @param int   $limit
      * @param array $order
-     * @param mixed $options
      */
     public function paginate($options, $page = 1, $limit = 20, $order = []): array
     {
@@ -118,8 +101,6 @@ trait ReadRepositoryTrait
      *
      * @param array $order
      * @param null  $query
-     *
-     * @return mixed
      */
     public function order($order = [], $query = null)
     {

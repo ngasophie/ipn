@@ -10,9 +10,6 @@ use App\Support\Constants\AppErrorCodes;
 class AppErrorMessages
 {
     /**
-     * @param mixed $code
-     * @param mixed $params
-     *
      * @return string
      */
     public static function getErrorMessage($code, $params = [])

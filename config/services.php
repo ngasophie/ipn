@@ -23,5 +23,5 @@ return [
     ],
     'eWallet' => [
         'domain'          => env('E_WALLET_DOMAIN', 'https://virtual-account.ghtkpay.vn'),
-    ]
+    ],
 ];

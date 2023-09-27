@@ -10,6 +10,7 @@ use Module\Deposit\Services\DepositService;
 class DepositController extends Controller
 {
     protected $depositService;
+
     public function __construct(DepositService $depositService)
     {
         $this->depositService    = $depositService;
@@ -26,6 +27,7 @@ class DepositController extends Controller
      *          required=true,
      *
      *          @OA\MediaType(mediaType="multipart/form-data",
+     *
      *              @OA\Schema(
      *                  required={"ref_bank_id", "user_id", "deposited_money", "bill_id"},
      *
@@ -34,19 +36,16 @@ class DepositController extends Controller
      *                      type="string",
      *                      description="Hoá đơn ngân hàng"
      *                  ),
-     *
      *                  @OA\Property(
      *                      property="user_id",
      *                      type="integer",
      *                      description="User Id"
      *                  ),
-     *
      *                  @OA\Property(
      *                      property="deposited_money",
      *                      type="integer",
      *                      description="Số tiền đóng cọc"
      *                  ),
-     *
      *                  @OA\Property(
      *                      property="bill_id",
      *                      type="integer",
@@ -76,7 +75,7 @@ class DepositController extends Controller
                 'bill_id',
             ]),
                 'request_header' => json_encode($headers),
-                'request_body' => json_encode($request->all())
+                'request_body'   => json_encode($request->all()),
             ]);
             if (!empty($result['error'])) {
                 return response_error($result['errorCode'], $result['message'] ?? '');

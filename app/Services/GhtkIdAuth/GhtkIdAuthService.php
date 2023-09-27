@@ -94,9 +94,9 @@ class GhtkIdAuthService
                 break;
             case 'eWallet':
                 $scopes = [
-                    'virtual-account:qr-deposit.read'
+                    'virtual-account:qr-deposit.read',
                 ];
-            break;
+                break;
             default:
                 $scopes = [];
         }

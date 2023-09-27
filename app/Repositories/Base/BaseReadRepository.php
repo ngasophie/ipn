@@ -24,8 +24,6 @@ abstract class BaseReadRepository implements IBaseReadRepository
 
     /**
      * Get model.
-     *
-     * @return mixed
      */
     abstract public function getModel();
 

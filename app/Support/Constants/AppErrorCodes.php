@@ -95,7 +95,6 @@ class AppErrorCodes
 
     /**
      * @param array $params
-     * @param mixed $code
      *
      * @return string
      */
@@ -117,5 +116,4 @@ class AppErrorCodes
             return static::ALL_CODES();
         }
     }
-
 }

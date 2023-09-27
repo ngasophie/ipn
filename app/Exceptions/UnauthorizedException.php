@@ -2,7 +2,6 @@
 
 namespace App\Exceptions;
 
-use App\Support\AppErrorMessages;
 use App\Support\Constants\AppErrorCodes;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
