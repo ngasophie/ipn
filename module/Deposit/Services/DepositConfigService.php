@@ -5,6 +5,7 @@ namespace Module\Deposit\Services;
 use App\Services\HRM\HrmService;
 use App\Support\AdminLogHelper;
 use App\Support\Constants\AppErrorCodes;
+use App\Support\Enums\ErpUserGroups;
 use App\Support\GraphqlQueries\DepartmentAndLocationQueries;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -428,5 +429,55 @@ class DepositConfigService
         }
 
         return collect($result);
+    }
+
+    public function checkPerViewDeposit()
+    {
+        if (Auth::canPer('deposit.view', throwException: false)) {
+            return [
+                'success' => true,
+                'stations' => []
+            ];
+        }
+        if (in_array(Auth::user()->group_id, [ErpUserGroups::MODULE_MANAGER, ErpUserGroups::DISTRIBUTOR, ErpUserGroups::DIST_CASH])) {
+            return [
+                'success' => true,
+                'station' => [Auth::user()->station_id]
+            ];
+        }
+        if (Auth::user()->group_id == ErpUserGroups::HR) {
+            $hrmService = resolve(HrmService::class);
+            $stationManagement = $hrmService->interactWithHrm(HrmService::HRM_API['get-station-management'], ['user_id' => Auth::id()])['data'] ?? [];
+
+            if (empty($stationManagement)) {
+                return [
+                    'success' => false,
+                    'stations' => []
+                ];
+            }
+
+            return [
+                'success' => true,
+                'stations' => $stationManagement
+            ];
+        }
+
+        return [
+            'success' => false,
+            'stations' => []
+        ];
+    }
+
+    public function getAll()
+    {
+        $canPer = $this->checkPerViewDeposit();
+        if (!$canPer['success']) {
+            return [
+                'success' => false,
+                'error' => AppErrorCodes::CODE_1101
+            ];
+        }
+        $stationManagement = $canPer['stations'];
+
     }
 }

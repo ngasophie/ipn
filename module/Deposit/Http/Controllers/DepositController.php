@@ -119,4 +119,35 @@ class DepositController extends Controller
             return response_error(AppErrorCodes::CODE_1000);
         }
     }
+
+    /**
+     * @OA\Get(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit/list",
+     *     tags={"Deposit"},
+     *     summary="API lấy thông tin cọc",
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *       )
+     *     )
+     */
+    public function getAll()
+    {
+        try {
+            $result = $this->depositService->getAll();
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode'], $result['message'] ?? '');
+            }
+
+            return $result;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
 }

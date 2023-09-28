@@ -11,7 +11,13 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
     public static int $RETRY_LIMIT   = 2;
     public static int $TIMEOUT_LIMIT = 15; // seconds
 
-    public const HRM_API = [];
+    public const HRM_API = [
+        'get-station-management' => [
+            'end_point' => '/erp/teams/get-station-management',
+            'auth' => 'erp:hrm.team.read-direct',
+            'method' => 'GET'
+        ],
+    ];
 
     public function getListDocument()
     {
