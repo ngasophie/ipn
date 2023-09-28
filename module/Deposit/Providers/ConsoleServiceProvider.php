@@ -13,6 +13,9 @@ use Module\Common\Console\Commands\UserConsumerCommand;
 use Module\Common\Console\Commands\UserWorkTypeConsumerCommand;
 use Module\Common\Console\Commands\WorkTypeConsumerCommand;
 use Module\Deposit\Console\Commands\MigrateDataConfig;
+use Module\Deposit\Console\Commands\MigrateDataDeposit;
+use Module\Deposit\Console\Commands\MigrateDataDepositHistory;
+use Module\Deposit\Console\Commands\MigrateDataDepositRefund;
 
 class ConsoleServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,9 @@ class ConsoleServiceProvider extends ServiceProvider
      */
     protected $commands = [
         MigrateDataConfig::class,
+        MigrateDataDeposit::class,
+        MigrateDataDepositHistory::class,
+        MigrateDataDepositRefund::class,
         AddressConsumerCommand::class,
         EmpDepartmentConsumerCommand::class,
         EmpPositionConsumerCommand::class,

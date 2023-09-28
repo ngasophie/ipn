@@ -47,4 +47,3 @@ class DepositRepository extends BaseRepository
             ->update($dataUpdate);
     }
 }
-

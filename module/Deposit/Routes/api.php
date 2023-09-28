@@ -32,6 +32,7 @@ Route::group([
     Route::post('/update-config', 'updateConfig');
     Route::delete('/delete-config', 'deleteConfig');
     Route::get('/export-config', 'exportConfig');
+    Route::post('/create-config', 'createConfig');
 });
 
 Route::group([
@@ -40,4 +41,5 @@ Route::group([
 ], function () {
     Route::post('/payment-via-qr', 'paymentViaQR')->middleware('auth.iam_client:api_post_deposit');
     Route::get('/generate-qr', 'generateQr')->middleware('auth.iam');
+    Route::post('/update-deposit-by-rule', 'updateDepositByRule')->middleware('auth.iam_client:api_post_deposit');
 });

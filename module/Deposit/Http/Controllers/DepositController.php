@@ -3,6 +3,7 @@
 namespace Module\Deposit\Http\Controllers;
 
 use App\Support\Constants\AppErrorCodes;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Module\Deposit\Http\Requests\DepositHistoryRequest;
 use Module\Deposit\Services\DepositService;
@@ -144,6 +145,63 @@ class DepositController extends Controller
             }
 
             return $result;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response_error(AppErrorCodes::CODE_1000);
+        }
+    }
+
+    /**
+     * @OA\Post(
+     *     security={{"bearer_token":{}}},
+     *     path="/deposit/update-deposit-by-rule",
+     *     tags={"Deposit"},
+     *     summary="API tạo/update bản ghi cọc tương ứng với mp",
+     *
+     *     @OA\RequestBody(
+     *          required=true,
+     *
+     *          @OA\MediaType(mediaType="multipart/form-data",
+     *              @OA\Schema(
+     *                  required={"master_profile_id", "modified_by"},
+     *
+     *                  @OA\Property(
+     *                      property="master_profile_id",
+     *                      type="integer",
+     *                      description="Master profile ID"
+     *                  ),
+     *
+     *                  @OA\Property(
+     *                      property="modified_by",
+     *                      type="integer",
+     *                      description="Thay đổi bởi"
+     *                  ),
+     *             )
+     *         )
+     *     ),
+     *
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful",
+     *
+     *          @OA\JsonContent(ref="#/components/schemas/Response")
+     *       )
+     *     )
+     */
+    public function updateDepositByRule(Request $request)
+    {
+        $request->validate([
+            'master_profile_id' => 'required|integer',
+            'modified_by' => 'required|integer'
+        ]);
+        try {
+            $result = $this->depositService->updateDepositByRule($request->master_profile_id, $request->modified_by);
+            if (!empty($result['error'])) {
+                return response_error($result['errorCode'], $result['message'] ?? '');
+            }
+
+            return response_success([]);
         } catch (\Throwable $e) {
             report($e);
 

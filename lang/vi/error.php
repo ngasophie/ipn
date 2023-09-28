@@ -32,4 +32,6 @@ return [
     AppErrorCodes::CODE_4008 => 'Loại hình làm việc không hợp lệ.',
     AppErrorCodes::CODE_4009 => 'Thành phố làm việc không hợp lệ.',
     AppErrorCodes::CODE_4010 => 'Kho làm việc không hợp lệ.',
+    AppErrorCodes::CODE_4011 => 'Tồn tại bản ghi config cọc giống với config đang chỉnh sửa. Vui lòng thay đổi config'
+
 ];

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class CallLog extends Model
 {
     protected $table      = 'call_logs';
-    protected $connection = 'mysql_erp_log';
+    protected $connection = 'mysql';
 
     protected $casts = [
         'calldate'   => 'datetime',

@@ -12,6 +12,21 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
     public static int $TIMEOUT_LIMIT = 15; // seconds
 
     public const HRM_API = [
+        'info-user-by-mp' => [
+            'end_point' => '/erp/user/get-info-by-mp',
+            'auth' => 'erp:user.read-direct',
+            'method' => 'GET'
+        ],
+        'update-status-on-board' => [
+            'end_point' => '/erp/staff-on-board/update-status',
+            'auth' => 'erp:hrm.staff-on-board.write',
+            'method' => 'POST'
+        ],
+        'update-deposit-by-rule' => [
+            'end_point' => '/erp/deposit/update-deposit-by-rule',
+            'auth' => 'erp:hrm.deposit.write',
+            'method' => 'POST'
+        ],
         'get-station-management' => [
             'end_point' => '/erp/teams/get-station-management',
             'auth' => 'erp:hrm.team.read-direct',
@@ -218,7 +233,8 @@ class HrmService extends ExternalService implements \App\Contracts\HrmService
         try {
             $host     = config('services.hrm-api.domain');
             $url      = $host . $api['end_point'];
-            $request  = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']))->timeout(self::$TIMEOUT);
+            $request = Http::withToken(GhtkIdAuthService::authenticateErp($api['auth']))->timeout(self::$TIMEOUT_LIMIT)
+                ->retry(self::$RETRY_LIMIT, 1000, throw: false);
             $response = match ($api['method']) {
                 'GET'    => $request->get($url, $params),
                 'POST'   => $request->post($url, $params),
